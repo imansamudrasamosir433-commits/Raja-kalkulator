@@ -1,0 +1,379 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Kalkulator Matematika Teknik – Step by Step</title>
+<meta name="claude:search" content="Kalkulator matematika teknik berdasarkan buku Stroud, Matematika Teknik jilid 1. Pilih topik seperti persamaan kuadrat, sistem persamaan linear, matriks, bilangan kompleks, vektor, turunan dan integral, pecahan parsial, basis bilangan, binomial. Hasil ditampilkan dengan langkah pengerjaan sebelum jawaban akhir. Tampilan terang dan gelap.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mu:#5b6475;--ac:#3b5bdb;--bt:#fff;--bd:#dfe3ee;--ok:#e7f7ee;--okt:#116b3a}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1220;--card:#181c2e;--tx:#e8eaf3;--mu:#98a0b8;--ac:#7c93ff;--bt:#0b0f1f;--bd:#2a3050;--ok:#12301f;--okt:#7ee2a8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1220;--card:#181c2e;--tx:#e8eaf3;--mu:#98a0b8;--ac:#7c93ff;--bt:#0b0f1f;--bd:#2a3050;--ok:#12301f;--okt:#7ee2a8;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1{font-size:1.25rem;margin:.2em 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:12px 0}
+select,input,textarea,button{font:inherit;width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+label{display:block;font-size:.85rem;color:var(--mu);margin:10px 0 4px}
+button{background:var(--ac);color:var(--bt);border:0;margin-top:14px;font-weight:600}
+.s{animation:u .4s both;border-left:3px solid var(--ac);padding:6px 12px;margin:10px 0;overflow-x:auto}
+.s b{color:var(--ac)}
+@keyframes u{from{opacity:0;transform:translateY(8px)}}
+.ans{background:var(--ok);color:var(--okt);border-radius:12px;padding:12px;font-weight:600;margin-top:12px;overflow-x:auto}
+pre{margin:4px 0;font:14px/1.4 ui-monospace,monospace}
+.m{color:var(--mu);font-size:.85rem;margin:6px 0 0}.k{border-color:var(--okt);background:var(--ok);border-radius:0 10px 10px 0}.k b{color:var(--okt)}
+body{-webkit-text-size-adjust:100%}textarea{font-family:ui-monospace,monospace}button,select,input{min-height:46px}button{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 4px 14px #0003}.s,.ans{overflow-wrap:anywhere}@media(max-width:480px){main{padding:10px}.card{padding:12px}pre{font-size:13px}h1{font-size:1.1rem}}
+</style></head><body><main>
+<h1>Kalkulator Matematika Teknik</h1>
+<div class="m">Berdasarkan buku K.A. Stroud, Matematika Teknik jilid 1. Setiap hasil ditampilkan dengan langkah pengerjaan.</div>
+<div class="card"><label for="mod">Pilih topik</label><select id="mod"></select><div class="m" id="ref"></div><div id="fl"></div><button id="go">Hitung dengan langkah</button></div>
+<div id="out"></div></main>
+<script>
+const f=x=>{if(!isFinite(x))return String(x);let r=+x.toFixed(6);return String(Object.is(r,-0)?0:r).replace('-','−')},
+P=x=>x<0?'('+f(x)+')':f(x),
+num=s=>{s=String(s).trim().replace(',','.');if(s.includes('/')){let[a,b]=s.split('/');return +a/+b}return s===''?NaN:+s},
+rows=s=>s.trim().split(/\n+/).map(r=>r.trim().split(/[\s;]+/).map(num)),
+lst=s=>s.trim().split(/[\s,;]+/).map(num),
+mat=A=>A.map(r=>'| '+r.map(f).join('   ')+' |').join('\n'),
+D=A=>A.length==1?A[0][0]:A[0].reduce((s,v,j)=>s+(j%2?-1:1)*v*D(A.slice(1).map(r=>r.filter((_,k)=>k!=j))),0),
+pt=(c,n)=>{let a=Math.abs(c);return(a==1&&n!=0?'':f(a))+(n==0?'':'x'+(n==1?'':'<sup>'+n+'</sup>'))},
+poly=T=>T.length?T.map((t,i)=>(t[0]<0?(i?' − ':'−'):(i?' + ':''))+pt(...t)).join(''):'0',
+ev=(T,x)=>T.reduce((s,t)=>s+t[0]*Math.pow(x,t[1]),0),
+fl=x=>`(x ${x<0?'+':'−'} ${f(Math.abs(x))})`;
+function dS(A){const d=D(A);if(A.length==2){let[[a,b],[c,e]]=A;return`ad − bc = ${P(a)}·${P(e)} − ${P(b)}·${P(c)} = ${f(a*e)} − ${P(b*c)} = <b>${f(d)}</b>`}
+const mn=A[0].map((_,j)=>A.slice(1).map(r=>r.filter((_,k)=>k!=j))),sg=j=>j?(j%2?'− ':'+ '):'';
+return`Ekspansi baris pertama:<br>${A[0].map((v,j)=>`${sg(j)}${P(v)}·(${P(mn[j][0][0])}·${P(mn[j][1][1])} − ${P(mn[j][0][1])}·${P(mn[j][1][0])})`).join(' ')}<br>= ${A[0].map((v,j)=>`${sg(j)}${P(v)}·${P(D(mn[j]))}`).join(' ')}<br>= <b>${f(d)}</b>`}
+const qt=a=>{while(a.length>1&&Math.abs(a[a.length-1])<1e-9)a.pop();if(!a.length)a.push(0);return a},
+qa=(a,b)=>qt(Array.from({length:Math.max(a.length,b.length)},(_,i)=>(a[i]||0)+(b[i]||0))),
+qn=a=>a.map(x=>-x),
+qm=(a,b)=>{const r=Array(a.length+b.length-1).fill(0);a.forEach((x,i)=>b.forEach((y,j)=>r[i+j]+=x*y));return qt(r)},
+nz=a=>a.filter(x=>Math.abs(x)>1e-9).length,
+qs=a=>poly(a.map((c,n)=>[c,n]).filter(t=>Math.abs(t[0])>1e-9).reverse()),
+qe=(a,x)=>a.reduce((s,c,n)=>s+c*x**n,0),
+qd=(n,d)=>{let r=n.slice(),q=Array(Math.max(n.length-d.length+1,1)).fill(0);while(r.length>=d.length){const k=r.length-d.length,c=r[r.length-1]/d[d.length-1];q[k]=c;for(let j=0;j<d.length;j++)r[k+j]-=c*d[j];r.pop()}return[qt(q),qt(r)]},
+qg=(a,b)=>{while(!(b.length==1&&Math.abs(b[0])<1e-9)){const r=qd(a,b)[1];a=b;b=r}return a.map(x=>x/a[a.length-1])},
+qp=(s,log,xv)=>{const c=s.replace(/\s+/g,'').replace(/−/g,'-').replace(/\*/g,'').replace(/\[|\{/g,'(').replace(/\]|\}/g,')'),t=c.match(/\d*\.?\d+|x|[-+()^]/g)||[];if(!t.length||t.join('')!=c)throw Error('Ekspresi tidak dikenali. Gunakan x sebagai variabel, angka, + − ( ) [ ] { } dan ^ untuk pangkat.');let i=0;
+const at=()=>t[i],st=()=>at()=='('||at()=='x'||/^\d/.test(at()||''),
+E=()=>{let r=T();while(at()=='+'||at()=='-'){const o=t[i++],q=T();r=qa(r,o=='+'?q:qn(q))}return r},
+T=()=>{let r=U();while(st()){const q=U(),nr=qm(r,q);if(log)log(r,q,nr);r=nr}return r},
+U=()=>at()=='-'?(i++,qn(U())):at()=='+'?(i++,U()):W(),
+W=()=>{let b=A();if(at()=='^'){i++;const n=+t[i++];if(!Number.isInteger(n)||n<0)throw Error('Pangkat harus bilangan bulat tidak negatif.');let r=[1];for(let k=0;k<n;k++)r=qm(r,b);b=r}return b},
+A=()=>{const z=t[i++];if(z=='('){const r=E();if(t[i++]!=')')throw Error('Kurung tidak seimbang.');return r}if(z=='x')return xv===undefined?[0,1]:[xv];if(z&&/^\d/.test(z))return[+z];throw Error('Ekspresi tidak valid dekat: '+(z||'akhir'))};
+const r=E();if(i<t.length)throw Error('Ekspresi tidak valid dekat: '+t[i]);return qt(r)};
+const ptxt=a=>a.map((c,k)=>[+c.toFixed(9),k]).filter(t=>Math.abs(t[0])>1e-9).reverse().map(([c,k],i)=>(c<0?'-':i?'+':'')+(Math.abs(c)==1&&k?'':Math.abs(c))+(k?'x'+(k>1?'^'+k:''):'')).join('')||'0',
+hn=(a,x)=>{const h=a.slice().reverse(),L=[];let b=h[0];for(let i=1;i<h.length;i++){const nb=b*x+h[i];L.push(`(${f(b)})·${P(x)} ${h[i]<0?'−':'+'} ${f(Math.abs(h[i]))} = ${f(nb)}`);b=nb}return[b,L]},
+nest=a=>{const h=a.slice().reverse();let s=f(h[0])+(h.length>1?'x':'');for(let i=1;i<h.length;i++){s+=` ${h[i]<0?'−':'+'} ${f(Math.abs(h[i]))}`;if(i<h.length-1)s=`(${s})x`}return s},
+ks=(a,x)=>{const h=a.slice().reverse(),xk=x<0?`[(−)] ${f(-x)}`:f(x);let s=h[0]<0?`[(−)] ${f(-h[0])}`:f(h[0]);for(let i=1;i<h.length;i++)s+=` → [×] → ${xk} → [${h[i]<0?'−':'+'}] → ${f(Math.abs(h[i]))} → [=]`;return s},
+mod=n=>M.find(m=>m.n==n);
+const sq=(A,n)=>{if(A.length<2||A.length>3||A.some(r=>r.length!=n(A)||r.some(isNaN)))throw Error('Isi matriks dengan ukuran yang sesuai (2 atau 3 baris), angka dipisah spasi.')};
+const M=[
+{n:'Persamaan kuadrat',ref:'Program F.6, hlm. 185',F:[['a','Koefisien a','1'],['b','Koefisien b','-5'],['c','Koefisien c','6']],
+run(v){const a=num(v.a),b=num(v.b),c=num(v.c);if(!a||isNaN(b+c))throw Error('Isi a, b, c dengan angka dan a ≠ 0.');
+const d=b*b-4*a*c,S=[['Bentuk umum',`ax² + bx + c = 0 → ${f(a)}x² + ${P(b)}x + ${P(c)} = 0`],['Diskriminan',`D = b² − 4ac = ${P(b)}² − 4·${P(a)}·${P(c)} = ${f(b*b)} − ${P(4*a*c)} = <b>${f(d)}</b>`]];let an;
+if(d>=0){const r=Math.sqrt(d),x1=(-b+r)/(2*a),x2=(-b-r)/(2*a);
+S.push(['Rumus abc',`x = (−b ± √D) / 2a = (${f(-b)} ± √${f(d)}) / ${f(2*a)} = (${f(-b)} ± ${f(r)}) / ${f(2*a)}`],['Hitung kedua akar',`x₁ = (${f(-b)} + ${f(r)}) / ${f(2*a)} = ${f(x1)}<br>x₂ = (${f(-b)} − ${f(r)}) / ${f(2*a)} = ${f(x2)}`],['Pemeriksaan',`x₁ + x₂ = ${f(x1+x2)} = −b/a = ${f(-b/a)}<br>x₁·x₂ = ${f(x1*x2)} = c/a = ${f(c/a)}`]);an=d?`x₁ = ${f(x1)}, x₂ = ${f(x2)}`:`x = ${f(x1)} (akar kembar)`}
+else{const r=Math.sqrt(-d),re=-b/(2*a),im=Math.abs(r/(2*a));S.push(['D negatif → akar kompleks',`√D = √(${f(-d)})·j = ${f(r)}j (j² = −1)`],['Akar',`x = (−b ± √D)/2a = ${f(re)} ± ${f(im)}j`]);an=`x = ${f(re)} ± ${f(im)}j`}
+return{S,a:an}}},
+{n:'Sistem persamaan linear (aturan Cramer)',ref:'Program F.5 hlm. 167 dan Program 4 hlm. 463',F:[['m','Satu baris per persamaan: koefisien lalu konstanta (2×3 atau 3×4)','2 1 -1 8\n-3 -1 2 -11\n-2 1 2 -3','t']],
+run(v){const R=rows(v.m),n=R.length;if(n<2||n>3||R.some(r=>r.length!=n+1||r.some(isNaN)))throw Error('Isi 2 baris × 3 kolom atau 3 baris × 4 kolom.');
+const A=R.map(r=>r.slice(0,n)),b=R.map(r=>r[n]),nm='xyz'.slice(0,n).split(''),d=D(A),S=[['Susun matriks',`Koefisien A dan konstanta b:<pre>${mat(A)}\nb = (${b.map(f).join(', ')})</pre>`],['Determinan D',dS(A)]];
+if(Math.abs(d)<1e-12)return{S,a:'D = 0, aturan Cramer tidak bisa dipakai (tidak ada solusi tunggal).'};
+const Aj=j=>A.map((r,i)=>r.map((x,k)=>k==j?b[i]:x)),dj=nm.map((_,j)=>D(Aj(j))),xs=dj.map(x=>x/d);
+nm.forEach((c,j)=>S.push([`D${c} (kolom ${j+1} diganti b)`,`<pre>${mat(Aj(j))}</pre>${dS(Aj(j))}`]));
+S.push(['Aturan Cramer',nm.map((c,j)=>`${c} = D${c}/D = ${f(dj[j])}/${f(d)} = <b>${f(xs[j])}</b>`).join('<br>')],['Pemeriksaan (substitusi)',R.map(r=>`${r.slice(0,n).map((c,j)=>`${P(c)}·${P(xs[j])}`).join(' + ')} = ${f(r.slice(0,n).reduce((s,c,j)=>s+c*xs[j],0))} (seharusnya ${f(r[n])})`).join('<br>')]);
+return{S,a:nm.map((c,j)=>`${c} = ${f(xs[j])}`).join(', ')}}},
+{n:'Determinan dan invers matriks',ref:'Program 4 dan 5, hlm. 464–510',F:[['m','Matriks bujursangkar 2×2 atau 3×3','2 1 3\n0 -1 4\n1 2 5','t']],
+run(v){const A=rows(v.m),n=A.length;if(n<2||n>3||A.some(r=>r.length!=n||r.some(isNaN)))throw Error('Isi matriks 2×2 atau 3×3.');
+const d=D(A),S=[['Matriks A',`<pre>${mat(A)}</pre>`],['Determinan |A|',dS(A)]];
+if(!d)return{S,a:'|A| = 0, matriks singular dan tidak punya invers.'};
+const mn=(i,j)=>A.filter((_,r)=>r!=i).map(r=>r.filter((_,k)=>k!=j)),C=A.map((r,i)=>r.map((_,j)=>(i+j)%2?-D(mn(i,j)):D(mn(i,j)))),AD=C[0].map((_,j)=>C.map(r=>r[j])),I=AD.map(r=>r.map(x=>x/d)),ck=A.map(r=>I[0].map((_,j)=>r.reduce((s,x,k)=>s+x*I[k][j],0)));
+S.push(['Matriks kofaktor',`Cᵢⱼ = (−1)<sup>i+j</sup> × determinan minor Mᵢⱼ<pre>${mat(C)}</pre>`],['Adjoin = transpos kofaktor',`<pre>${mat(AD)}</pre>`],['Invers A⁻¹ = adj(A) / |A|',`A⁻¹ = (1/${f(d)}) × adj(A)<pre>${mat(I)}</pre>`],['Pemeriksaan A·A⁻¹ = I',`<pre>${mat(ck)}</pre>`]);
+return{S,a:`|A| = ${f(d)}<br>A⁻¹ =<pre>${mat(I)}</pre>`}}},
+{n:'Bilangan kompleks',ref:'Program 1 dan 2, hlm. 389–416',F:[['a','Re z₁ (a)','3'],['b','Im z₁ (b)','4'],['c','Re z₂ (c)','1'],['d','Im z₂ (d)','-2']],
+run(v){const[a,b,c,d]=['a','b','c','d'].map(k=>num(v[k]));if([a,b,c,d].some(isNaN))throw Error('Isi semua kolom dengan angka.');
+const z=(x,y)=>`${f(x)} ${y<0?'−':'+'} ${f(Math.abs(y))}j`,q=c*c+d*d,
+pol=(x,y,t)=>{const r=Math.hypot(x,y),th=Math.atan2(y,x);return[`Bentuk polar dan eksponensial ${t}`,`r = √(a² + b²) = √(${f(x*x)} + ${f(y*y)}) = ${f(r)}<br>θ = arctan(b/a) sesuai kuadran = ${f(th)} rad = ${f(th*180/Math.PI)}°<br>${t} = r(cos θ + j sin θ) = ${f(r)}(cos ${f(th)} + j sin ${f(th)})<br>${t} = r·e<sup>jθ</sup> = ${f(r)}·e<sup>j${f(th)}</sup>`]},
+S=[['Bentuk bilangan',`z₁ = ${z(a,b)}, z₂ = ${z(c,d)}, dengan j² = −1`],['Penjumlahan dan pengurangan',`z₁ + z₂ = (${f(a)} + ${P(c)}) + (${f(b)} + ${P(d)})j = ${z(a+c,b+d)}<br>z₁ − z₂ = (${f(a)} − ${P(c)}) + (${f(b)} − ${P(d)})j = ${z(a-c,b-d)}`],['Perkalian',`(a+bj)(c+dj) = ac + adj + bcj + bd·j² = (ac − bd) + (ad + bc)j<br>= (${f(a*c)} − ${P(b*d)}) + (${f(a*d)} + ${P(b*c)})j = ${z(a*c-b*d,a*d+b*c)}`]];
+if(q)S.push(['Pembagian',`Kalikan pembilang dan penyebut dengan sekawan z₂* = ${z(c,-d)}<br>Penyebut: c² + d² = ${f(c*c)} + ${f(d*d)} = ${f(q)}<br>Pembilang: (ac + bd) + (bc − ad)j = ${f(a*c+b*d)} + ${P(b*c-a*d)}j<br>z₁/z₂ = ${z((a*c+b*d)/q,(b*c-a*d)/q)}`]);
+S.push(pol(a,b,'z₁'),pol(c,d,'z₂'));
+return{S,a:`z₁ + z₂ = ${z(a+c,b+d)}<br>z₁·z₂ = ${z(a*c-b*d,a*d+b*c)}`+(q?`<br>z₁/z₂ = ${z((a*c+b*d)/q,(b*c-a*d)/q)}`:'')}}},
+{n:'Vektor',ref:'Program 6, hlm. 527–548',F:[['a','Vektor A (x y z)','1 2 3'],['b','Vektor B (x y z)','4 -1 2']],
+run(v){const A=lst(v.a),B=lst(v.b);if(A.length!=3||B.length!=3||[...A,...B].some(isNaN))throw Error('Isi tiga angka (x y z) untuk tiap vektor.');
+const[x1,y1,z1]=A,[x2,y2,z2]=B,sa=x1*x1+y1*y1+z1*z1,sb=x2*x2+y2*y2+z2*z2,la=Math.sqrt(sa),lb=Math.sqrt(sb),dt=x1*x2+y1*y2+z1*z2,cx=y1*z2-z1*y2,cy=z1*x2-x1*z2,cz=x1*y2-y1*x2;
+if(!la||!lb)throw Error('Vektor nol tidak punya arah.');
+const co=dt/(la*lb),th=Math.acos(Math.max(-1,Math.min(1,co))),l=[x1,y1,z1].map(x=>x/la);
+return{S:[['Panjang vektor',`|A| = √(x² + y² + z²) = √(${f(x1*x1)} + ${f(y1*y1)} + ${f(z1*z1)}) = √${f(sa)} = ${f(la)}<br>|B| = √(${f(x2*x2)} + ${f(y2*y2)} + ${f(z2*z2)}) = √${f(sb)} = ${f(lb)}`],['Hasilkali skalar (dot)',`A·B = x₁x₂ + y₁y₂ + z₁z₂ = ${P(x1)}·${P(x2)} + ${P(y1)}·${P(y2)} + ${P(z1)}·${P(z2)} = <b>${f(dt)}</b>`],['Hasilkali vektor (cross)',`A×B = (y₁z₂ − z₁y₂)i + (z₁x₂ − x₁z₂)j + (x₁y₂ − y₁x₂)k<br>= (${P(y1)}·${P(z2)} − ${P(z1)}·${P(y2)})i + (${P(z1)}·${P(x2)} − ${P(x1)}·${P(z2)})j + (${P(x1)}·${P(y2)} − ${P(y1)}·${P(x2)})k<br>= <b>${f(cx)}i + ${P(cy)}j + ${P(cz)}k</b>`],['Sudut antara A dan B',`cos θ = A·B / (|A||B|) = ${f(dt)} / (${f(la)}·${f(lb)}) = ${f(co)}<br>θ = arccos(${f(co)}) = <b>${f(th*180/Math.PI)}°</b>`],['Kosinus arah vektor A',`l = x/|A| = ${f(l[0])}, m = y/|A| = ${f(l[1])}, n = z/|A| = ${f(l[2])}<br>Cek: l² + m² + n² = ${f(l[0]**2+l[1]**2+l[2]**2)}`]],a:`A·B = ${f(dt)}; A×B = ${f(cx)}i + ${P(cy)}j + ${P(cz)}k; θ = ${f(th*180/Math.PI)}°`}}},
+{n:'Turunan dan integral polinomial',ref:'Program F.10 hlm. 277 dan F.11 hlm. 309',F:[['p','Polinom y(x), contoh: 3x^4 - 2x^2 + 5x - 7','3x^4 - 2x^2 + 5x - 7'],['x0','Titik x untuk gradien','2'],['lo','Batas bawah integral','0'],['hi','Batas atas integral','2']],
+run(v){let T=v.p.replace(/\s+/g,'').replace(/−/g,'-').replace(/\*/g,'').replace(/(?<!\^)-/g,'+-').split('+').filter(Boolean).map(u=>{const m=u.match(/^(-?)(\d*\.?\d*)(x(\^(-?\d+))?)?$/);if(!m||(m[2]===''&&!m[3]))throw Error('Format polinom tidak dikenali: '+u);return[(m[2]===''?1:+m[2])*(m[1]?-1:1),m[3]?(m[5]!==undefined?+m[5]:1):0]}),g={};
+T.forEach(([c,n])=>g[n]=(g[n]||0)+c);T=Object.keys(g).map(n=>[g[n],+n]).filter(t=>t[0]).sort((a,b)=>b[1]-a[1]);
+const x0=num(v.x0),lo=num(v.lo),hi=num(v.hi),d1=T.filter(t=>t[1]).map(t=>[t[0]*t[1],t[1]-1]),d2=d1.filter(t=>t[1]).map(t=>[t[0]*t[1],t[1]-1]),ln=T.find(t=>t[1]==-1),I=T.filter(t=>t[1]!=-1).map(t=>[t[0]/(t[1]+1),t[1]+1]),
+Is=(I.length?poly(I):'')+(ln?` ${ln[0]<0?'−':'+'} ${f(Math.abs(ln[0]))} ln|x|`:''),
+S=[['Polinom',`y = ${poly(T)}`],['Turunan pertama (aturan pangkat)',`d/dx(axⁿ) = n·a·xⁿ⁻¹<br>`+T.filter(t=>t[1]).map(t=>`d/dx(${poly([t])}) = ${P(t[1])}·${P(t[0])}·x<sup>${t[1]-1}</sup> = ${poly([[t[0]*t[1],t[1]-1]])}`).join('<br>')+`<br>Konstanta diturunkan menjadi 0<br>y′ = <b>${poly(d1)}</b>`],['Turunan kedua',`y″ = <b>${poly(d2)}</b>`]];
+if(!isNaN(x0))S.push([`Gradien di x = ${f(x0)}`,`y′(${f(x0)}) = ${d1.map(t=>`${P(t[0])}·${P(x0)}<sup>${t[1]}</sup>`).join(' + ')||'0'} = <b>${f(ev(d1,x0))}</b><br>Nilai y(${f(x0)}) = ${f(ev(T,x0))}`]);
+S.push(['Integral tak tentu',`∫axⁿ dx = a·xⁿ⁺¹/(n+1) + C, n ≠ −1<br>`+T.map(t=>t[1]==-1?`∫${poly([t])} dx = ${f(t[0])} ln|x|`:`∫${poly([t])} dx = ${f(t[0])}·x<sup>${t[1]+1}</sup>/${f(t[1]+1)} = ${poly([[t[0]/(t[1]+1),t[1]+1]])}`).join('<br>')+`<br>∫y dx = <b>${Is} + C</b>`]);
+if(!isNaN(lo+hi)){const F=x=>ev(I,x)+(ln?ln[0]*Math.log(Math.abs(x)):0),a=F(hi),b=F(lo);S.push([`Integral tentu dari ${f(lo)} sampai ${f(hi)} (luas)`,`F(x) = ${Is}<br>F(${f(hi)}) = ${f(a)}<br>F(${f(lo)}) = ${f(b)}<br>∫ = F(${f(hi)}) − F(${f(lo)}) = ${f(a)} − ${P(b)} = <b>${f(a-b)}</b>`])}
+return{S,a:`y′ = ${poly(d1)}<br>∫y dx = ${Is} + C`}}},
+{n:'Pecahan parsial (penyebut kuadratik)',ref:'Program F.7, hlm. 203–219',F:[['n','Pembilang px² + qx + r, tulis: p q r','4 9 -73'],['d','Penyebut ax² + bx + c, tulis: a b c','1 1 -20']],
+run(v){const N=lst(v.n),Dn=lst(v.d);if(N.length!=3||Dn.length!=3||[...N,...Dn].some(isNaN))throw Error('Isi tiga angka untuk pembilang dan penyebut (pakai 0 bila suku tidak ada).');
+const[p,q,r]=N,[a,b,c]=Dn;if(!a)throw Error('a tidak boleh 0.');
+const px=(u,w,z)=>poly([[u,2],[w,1],[z,0]].filter(t=>t[0])),k=p/a,rq=q-k*b,rr=r-k*c,S=[['Soal',`(${px(p,q,r)}) / (${px(a,b,c)})`]];
+if(p)S.push(['Pembagian bersusun',`Derajat pembilang ≥ penyebut, jadi dibagi dulu.<br>Hasil bagi = p/a = ${f(p)}/${f(a)} = ${f(k)}<br>Sisa R(x) = pembilang − ${f(k)}·penyebut = (${f(q)} − ${f(k)}·${P(b)})x + (${f(r)} − ${f(k)}·${P(c)}) = ${poly([[rq,1],[rr,0]].filter(t=>t[0]))}<br>Jadi soal = ${f(k)} + R(x)/(${px(a,b,c)})`]);
+const d=b*b-4*a*c;if(d<=0){S.push(['Faktorisasi',`D = ${f(d)} ≤ 0, penyebut tidak punya dua akar real berbeda. Kasus faktor berulang atau kuadratik belum didukung di sini.`]);return{S,a:'Belum didukung untuk penyebut ini.'}}
+const s=Math.sqrt(d),x1=(-b+s)/(2*a),x2=(-b-s)/(2*a),R=x=>rq*x+rr,A=R(x1)/(a*(x1-x2)),B=R(x2)/(a*(x2-x1));
+S.push(['Faktorkan penyebut',`D = b² − 4ac = ${f(d)}, akar x₁ = ${f(x1)}, x₂ = ${f(x2)}<br>Penyebut = ${f(a)}${fl(x1)}${fl(x2)}`],['Bentuk pecahan parsial',`R(x)/penyebut = A/${fl(x1)} + B/${fl(x2)}`],['Cari A dan B (tutup faktor)',`A = R(x₁)/(a(x₁ − x₂)) = (${f(rq)}·${P(x1)} + ${P(rr)}) / (${f(a)}·${P(x1-x2)}) = ${f(R(x1))}/${f(a*(x1-x2))} = <b>${f(A)}</b><br>B = R(x₂)/(a(x₂ − x₁)) = (${f(rq)}·${P(x2)} + ${P(rr)}) / (${f(a)}·${P(x2-x1)}) = ${f(R(x2))}/${f(a*(x2-x1))} = <b>${f(B)}</b>`]);
+const xc=[0,1,2,-1,3].find(x=>Math.abs(x-x1)>.1&&Math.abs(x-x2)>.1),o=(p*xc*xc+q*xc+r)/(a*xc*xc+b*xc+c),h=k+A/(xc-x1)+B/(xc-x2);
+S.push([`Pemeriksaan di x = ${xc}`,`Soal: ${f(o)}<br>Hasil pecahan parsial: ${f(h)}`]);
+return{S,a:`${p?f(k)+' + ':''}${f(A)}/${fl(x1)} + ${f(B)}/${fl(x2)}`}}},
+{n:'Sistem bilangan (bilangan bulat saja)',ref:'Program F.1, hlm. 49–62',F:[['x','Bilangan','101101'],['bs','Basis asal','2','s',[2,8,10,16]]],
+run(v){const B=+v.bs,s=v.x.trim().toUpperCase(),dg='0123456789ABCDEF',S=[];if(!s||[...s].some(c=>dg.indexOf(c)<0||dg.indexOf(c)>=B))throw Error('Ada digit yang tidak valid untuk basis '+B+'.');
+const n=parseInt(s,B);if(n>9e15)throw Error('Bilangan terlalu besar.');
+S.push(B!=10?['Ubah ke desimal (nilai tempat)',[...s].map((c,i)=>`${dg.indexOf(c)}·${B}<sup>${s.length-1-i}</sup>`).join(' + ')+`<br>= ${[...s].map((c,i)=>f(dg.indexOf(c)*B**(s.length-1-i))).join(' + ')} = <b>${n}</b>`]:['Bilangan desimal',String(n)]);
+const res=[];[2,8,16].forEach(b=>{let q=n,L=[],R=n?'':'0';while(q>0){const r=q%b;L.push(`${q} ÷ ${b} = ${Math.floor(q/b)} sisa ${r}${r>9?' ('+dg[r]+')':''}`);R=dg[r]+R;q=Math.floor(q/b)}res.push(`${R}<sub>${b}</sub>`);S.push([`Desimal ke basis ${b}`,(L.join('<br>')||'0')+`<br>Baca sisa dari bawah ke atas: <b>${R}</b>`])});
+return{S,a:`${n}<sub>10</sub> = ${res.join(' = ')}`}}},
+{n:'Faktorial, kombinasi dan binomial',ref:'Program F.9, hlm. 249–264',F:[['n','n (0 sampai 15)','6'],['r','r','2'],['a','Suku pertama','a'],['b','Suku kedua','b']],
+run(v){const n=+v.n,r=+v.r;if(!Number.isInteger(n)||!Number.isInteger(r)||n<0||n>15||r<0||r>n)throw Error('Gunakan bilangan bulat dengan 0 ≤ r ≤ n ≤ 15.');
+const fa=k=>k<2?1:k*fa(k-1),C=(n,k)=>fa(n)/(fa(k)*fa(n-k)),ex=k=>k<2?`${k||1}`:Array.from({length:k},(_,i)=>k-i).join(' × '),
+tm=k=>[C(n,k)>1?C(n,k):'',n-k?v.a+(n-k>1?`<sup>${n-k}</sup>`:''):'',k?v.b+(k>1?`<sup>${k}</sup>`:''):''].join('')||'1';
+return{S:[['Faktorial',`n! = ${ex(n)} = ${fa(n)}<br>r! = ${ex(r)} = ${fa(r)}<br>(n−r)! = ${ex(n-r)} = ${fa(n-r)}`],['Koefisien kombinasi',`ⁿCᵣ = n! / (r!(n−r)!) = ${fa(n)} / (${fa(r)}·${fa(n-r)}) = ${fa(n)} / ${fa(r)*fa(n-r)} = <b>${C(n,r)}</b>`],['Baris ke-n segitiga Pascal',[...Array(n+1)].map((_,k)=>C(n,k)).join('   ')],['Ekspansi binomial',`(${v.a} + ${v.b})<sup>${n}</sup> = Σ ⁿCₖ·a<sup>n−k</sup>·b<sup>k</sup><br>= ${[...Array(n+1)].map((_,k)=>tm(k)).join(' + ')}`],['Suku umum',`Suku ke-(r+1) = ⁿCᵣ·a<sup>n−r</sup>·b<sup>r</sup> → suku ke-${r+1} = ${tm(r)}`]],a:`ⁿCᵣ = ${C(n,r)}`}}}
+,{n:'Fungsi hiperbolik',ref:'Program 3, hlm. 441–460',F:[['x','Nilai x','1'],['y','Nilai y untuk fungsi invers','2']],
+run(v){const x=num(v.x),y=num(v.y);if(isNaN(x))throw Error('Isi x dengan angka.');
+const a=Math.exp(x),b=Math.exp(-x),sh=(a-b)/2,ch=(a+b)/2,S=[['Definisi','sinh x = (eˣ − e⁻ˣ)/2, cosh x = (eˣ + e⁻ˣ)/2, tanh x = sinh x / cosh x'],['Nilai eksponen',`e<sup>${f(x)}</sup> = ${f(a)}<br>e<sup>${f(-x)}</sup> = ${f(b)}`],['sinh dan cosh',`sinh = (${f(a)} − ${f(b)})/2 = <b>${f(sh)}</b><br>cosh = (${f(a)} + ${f(b)})/2 = <b>${f(ch)}</b>`],['tanh',`tanh = ${f(sh)} / ${f(ch)} = <b>${f(sh/ch)}</b>`],['Pemeriksaan identitas',`cosh² − sinh² = ${f(ch*ch)} − ${f(sh*sh)} = ${f(ch*ch-sh*sh)}`]];
+if(!isNaN(y)){const q=Math.sqrt(y*y+1);S.push(['sinh⁻¹ y',`sinh⁻¹y = ln(y + √(y²+1)) = ln(${f(y)} + √${f(y*y+1)}) = ln(${f(y+q)}) = <b>${f(Math.log(y+q))}</b>`]);
+if(y>=1)S.push(['cosh⁻¹ y',`cosh⁻¹y = ln(y + √(y²−1)) = ln(${f(y)} + √${f(y*y-1)}) = <b>${f(Math.log(y+Math.sqrt(y*y-1)))}</b>`]);
+if(Math.abs(y)<1)S.push(['tanh⁻¹ y',`tanh⁻¹y = ½ ln((1+y)/(1−y)) = ½ ln(${f(1+y)}/${f(1-y)}) = <b>${f(Math.log((1+y)/(1-y))/2)}</b>`])}
+return{S,a:`sinh = ${f(sh)}, cosh = ${f(ch)}, tanh = ${f(sh/ch)}`}}},
+{n:'Perkalian matriks',ref:'Program 5, hlm. 499',F:[['a','Matriks A','1 2\n3 4','t'],['b','Matriks B','5 6\n7 8','t']],
+run(v){const A=rows(v.a),B=rows(v.b);if([A,B].some(X=>X.some(r=>r.length!=X[0].length||r.some(isNaN))))throw Error('Semua baris harus sama panjang dan berisi angka.');
+if(A[0].length!=B.length)throw Error('Jumlah kolom A harus sama dengan jumlah baris B.');
+const S=[['Syarat',`A ${A.length}×${A[0].length}, B ${B.length}×${B[0].length} → hasil ${A.length}×${B[0].length}<br>cᵢⱼ = Σ aᵢₖ·bₖⱼ (baris A × kolom B)`]],C=A.map(()=>[]);
+A.forEach((r,i)=>B[0].forEach((_,j)=>{const s=r.reduce((u,x,k)=>u+x*B[k][j],0);C[i][j]=s;S.push([`c${i+1}${j+1}`,`${r.map((x,k)=>`${P(x)}·${P(B[k][j])}`).join(' + ')} = <b>${f(s)}</b>`])}));
+S.push(['Transpos hasil',`<pre>${mat(C[0].map((_,j)=>C.map(r=>r[j])))}</pre>`]);
+return{S,a:`A·B =<pre>${mat(C)}</pre>`}}},
+{n:'Trigonometri',ref:'Program F.8, hlm. 223–246',F:[['a','Sudut A (derajat)','30'],['b','Sudut B (derajat)','45']],
+run(v){const A=num(v.a),B=num(v.b);if(isNaN(A+B))throw Error('Isi sudut dengan angka.');const r=x=>x*Math.PI/180,sA=Math.sin(r(A)),cA=Math.cos(r(A)),sB=Math.sin(r(B)),cB=Math.cos(r(B));
+return{S:[['Konversi ke radian',`rad = derajat × π/180<br>A = ${f(A)} × π/180 = ${f(r(A))} rad<br>B = ${f(B)} × π/180 = ${f(r(B))} rad`],['Rasio dasar',`sin A = ${f(sA)}, cos A = ${f(cA)}, tan A = ${f(sA/cA)}<br>sin B = ${f(sB)}, cos B = ${f(cB)}, tan B = ${f(sB/cB)}`],['Identitas sin² + cos² = 1',`${f(sA*sA)} + ${f(cA*cA)} = ${f(sA*sA+cA*cA)}`],['Jumlah dan selisih sudut',`sin(A+B) = sinA cosB + cosA sinB = ${f(sA)}·${f(cB)} + ${f(cA)}·${f(sB)} = <b>${f(sA*cB+cA*sB)}</b><br>sin(A−B) = sinA cosB − cosA sinB = <b>${f(sA*cB-cA*sB)}</b><br>cos(A+B) = cosA cosB − sinA sinB = ${f(cA)}·${f(cB)} − ${f(sA)}·${f(sB)} = <b>${f(cA*cB-sA*sB)}</b><br>cos(A−B) = cosA cosB + sinA sinB = <b>${f(cA*cB+sA*sB)}</b>`],['Sudut ganda',`sin 2A = 2 sinA cosA = 2·${f(sA)}·${f(cA)} = <b>${f(2*sA*cA)}</b><br>cos 2A = cos²A − sin²A = ${f(cA*cA)} − ${f(sA*sA)} = <b>${f(cA*cA-sA*sA)}</b>`]],a:`sin(A+B) = ${f(sA*cB+cA*sB)}, cos(A+B) = ${f(cA*cB-sA*sB)}`}}},
+{n:'Pecahan parsial (faktor berulang / kuadratik)',ref:'Program F.7, hlm. 212–219',F:[['t','Jenis penyebut','1','s',['1. (x−a)²(x−b)','2. (x−a)(x²+sx+t)']],['n','Pembilang px² + qx + r: p q r','1 2 3'],['w','Parameter: a b (jenis 1) atau a s t (jenis 2)','1 2']],
+run(v){const[p,q,r]=lst(v.n),W=lst(v.w),N=x=>p*x*x+q*x+r,j1=v.t[0]=='1',S=[];
+if([p,q,r,...W].some(x=>x===undefined||isNaN(x))||W.length!=(j1?2:3))throw Error('Isi p q r dan parameter sesuai jenis (jenis 1: a b, jenis 2: a s t).');
+const a=W[0];let an,chk;
+if(j1){const b=W[1];if(a==b)throw Error('a dan b harus berbeda.');const C=N(b)/((b-a)**2),B=N(a)/(a-b),A=p-C;
+S.push(['Bentuk',`N(x)/((x−a)²(x−b)) = A/(x−a) + B/(x−a)² + C/(x−b)<br>Kalikan penyebut: N(x) = A(x−a)(x−b) + B(x−b) + C(x−a)²`],['Cari C (x = b)',`N(${f(b)}) = ${f(N(b))} = C(${f(b)} − ${P(a)})² → C = ${f(N(b))}/${f((b-a)**2)} = <b>${f(C)}</b>`],['Cari B (x = a)',`N(${f(a)}) = ${f(N(a))} = B(${f(a)} − ${P(b)}) → B = ${f(N(a))}/${f(a-b)} = <b>${f(B)}</b>`],['Cari A (koefisien x²)',`p = A + C → A = ${f(p)} − ${P(C)} = <b>${f(A)}</b>`]);
+an=`${f(A)}/${fl(a)} + ${f(B)}/${fl(a)}² + ${f(C)}/${fl(b)}`;const xc=[0,1,2,-1,3].find(x=>x!=a&&x!=b);chk=[N(xc)/((xc-a)**2*(xc-b)),A/(xc-a)+B/(xc-a)**2+C/(xc-b),xc]}
+else{const s=W[1],t=W[2],Q=a*a+s*a+t;if(!Q)throw Error('Q(a) = 0, faktor kuadratik ini berbagi akar dengan (x−a).');const A=N(a)/Q,B=p-A,C=q-A*s+a*B;
+S.push(['Bentuk',`N(x)/((x−a)(x²+sx+t)) = A/(x−a) + (Bx+C)/(x²+sx+t)<br>Kalikan penyebut: N(x) = A(x²+sx+t) + (Bx+C)(x−a)`],['Cari A (x = a)',`N(${f(a)}) = ${f(N(a))} = A(${f(a*a)} + ${P(s*a)} + ${P(t)}) = A·${f(Q)} → A = <b>${f(A)}</b>`],['Cari B (koefisien x²)',`p = A + B → B = ${f(p)} − ${P(A)} = <b>${f(B)}</b>`],['Cari C (koefisien x)',`q = A·s + C − a·B → C = ${f(q)} − ${P(A*s)} + ${P(a*B)} = <b>${f(C)}</b>`]);
+an=`${f(A)}/${fl(a)} + (${f(B)}x ${C<0?'−':'+'} ${f(Math.abs(C))})/(x² ${s<0?'−':'+'} ${f(Math.abs(s))}x ${t<0?'−':'+'} ${f(Math.abs(t))})`;const xc=[0,1,2,-1,3].find(x=>x!=a);chk=[N(xc)/((xc-a)*(xc*xc+s*xc+t)),A/(xc-a)+(B*xc+C)/(xc*xc+s*xc+t),xc]}
+S.push([`Pemeriksaan di x = ${f(chk[2])}`,`Soal: ${f(chk[0])}<br>Pecahan parsial: ${f(chk[1])}`]);return{S,a:an}}},
+{n:'Diferensiasi parsial',ref:'Program 10 dan 11, hlm. 615–650',F:[['f','f(x,y), contoh: 3x^2y - 4xy^3 + y^2','3x^2y - 4xy^3 + y^2'],['x0','Titik x','1'],['y0','Titik y','2'],['dx','Perubahan kecil dx','0.01'],['dy','Perubahan kecil dy','-0.02']],
+run(v){const g={};v.f.replace(/\s+/g,'').replace(/−/g,'-').replace(/\*/g,'').replace(/(?<!\^)-/g,'+-').split('+').filter(Boolean).forEach(u=>{const m=u.match(/^(-?)(\d*\.?\d*)(x(?:\^(\d+))?)?(y(?:\^(\d+))?)?$/);if(!m||(m[2]===''&&!m[3]&&!m[5]))throw Error('Format fungsi tidak dikenali: '+u);const i=m[3]?(m[4]?+m[4]:1):0,k=m[5]?(m[6]?+m[6]:1):0,key=i+','+k;g[key]=(g[key]||0)+(m[2]===''?1:+m[2])*(m[1]?-1:1)});
+const T=Object.entries(g).filter(e=>e[1]).map(([k,c])=>[c,...k.split(',').map(Number)]),
+fm=Z=>Z.length?Z.map(([c,i,k],n)=>{const a=Math.abs(c);return(c<0?(n?' − ':'−'):(n?' + ':''))+((a==1&&(i||k))?'':f(a))+(i?'x'+(i>1?`<sup>${i}</sup>`:''):'')+(k?'y'+(k>1?`<sup>${k}</sup>`:''):'')}).join(''):'0',
+dX=Z=>Z.filter(t=>t[1]).map(([c,i,k])=>[c*i,i-1,k]),dY=Z=>Z.filter(t=>t[2]).map(([c,i,k])=>[c*k,i,k-1]),
+x0=num(v.x0),y0=num(v.y0),dx=num(v.dx),dy=num(v.dy),ev=Z=>Z.reduce((s,[c,i,k])=>s+c*x0**i*y0**k,0),
+fx=dX(T),fy=dY(T),fxy=dY(fx),fyx=dX(fy),S=[['Fungsi',`z = f(x,y) = ${fm(T)}`],['∂z/∂x (y dianggap konstan)',T.filter(t=>t[1]).map(t=>`∂/∂x(${fm([t])}) = ${fm(dX([t]))}`).join('<br>')+`<br>∂z/∂x = <b>${fm(fx)}</b>`],['∂z/∂y (x dianggap konstan)',T.filter(t=>t[2]).map(t=>`∂/∂y(${fm([t])}) = ${fm(dY([t]))}`).join('<br>')+`<br>∂z/∂y = <b>${fm(fy)}</b>`],['Turunan kedua',`∂²z/∂x² = ${fm(dX(fx))}<br>∂²z/∂y² = ${fm(dY(fy))}<br>∂²z/∂x∂y = ${fm(fxy)}<br>∂²z/∂y∂x = ${fm(fyx)} (sama, sesuai teorema)`]];
+if(!isNaN(x0+y0))S.push([`Nilai di (${f(x0)}, ${f(y0)})`,`z = ${f(ev(T))}<br>∂z/∂x = ${f(ev(fx))}<br>∂z/∂y = ${f(ev(fy))}`]);
+if(!isNaN(x0+y0+dx+dy))S.push(['Pertambahan kecil',`δz ≈ (∂z/∂x)δx + (∂z/∂y)δy<br>= ${f(ev(fx))}·${P(dx)} + ${f(ev(fy))}·${P(dy)} = <b>${f(ev(fx)*dx+ev(fy)*dy)}</b>`]);
+return{S,a:`∂z/∂x = ${fm(fx)}<br>∂z/∂y = ${fm(fy)}`}}}
+,{n:'F.1 Urutan operasi (kurung, ×÷, +−)',ref:'Program F.1: Hukum dasar dan prioritas operasi',F:[['e','Ekspresi, boleh pakai ( ) [ ] { } dan + − × ÷','2 + 3 × [4 − (6 ÷ 2)] ÷ 5']],
+run(v){let e=v.e.replace(/[\[{]/g,'(').replace(/[\]}]/g,')').replace(/[×*]/g,'*').replace(/[÷\/]/g,'/').replace(/[−–]/g,'-').replace(/\s+/g,'');
+if(!/^[\d.+\-*\/()]+$/.test(e)||(e.match(/\(/g)||[]).length!=(e.match(/\)/g)||[]).length)throw Error('Gunakan angka, operator + − × ÷, dan tanda kurung yang berpasangan.');
+const sh=s=>s.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−'),st=x=>String(+(+x).toFixed(10)),N='-?\\d+\\.?\\d*',R1=new RegExp('('+N+')([*/])('+N+')'),R2=new RegExp('('+N+')([+-])(\\d+\\.?\\d*)'),S=[['Ekspresi dan aturan',`${sh(e)}<br>Urutan: kurung terdalam → × ÷ (kiri ke kanan) → + − (kiri ke kanan)`]];
+let g=0;while(isNaN(+e)&&g++<200){const i=e.lastIndexOf('('),j=i<0?-1:e.indexOf(')',i),pre=i<0?'':e.slice(0,i),post=i<0?'':e.slice(j+1);let inn=i<0?e:e.slice(i+1,j),m,r,why;
+if(m=inn.match(R1)){r=m[2]=='*'?m[1]*m[3]:m[1]/m[3];why='Kali atau bagi dulu'}else if(m=inn.match(R2)){r=m[2]=='+'?+m[1]+ +m[3]:m[1]-m[3];why='Tambah atau kurang'}else if(i>=0){e=pre+inn+post;S.push(['Buka kurung',sh(e)]);continue}else break;
+if(!isFinite(r))throw Error('Pembagian dengan nol.');inn=inn.replace(m[0],st(r));e=i<0?inn:pre+'('+inn+')'+post;S.push([(i<0?'':'Dalam kurung terdalam: ')+why,sh(e)])}
+if(isNaN(+e))throw Error('Ekspresi tidak valid.');return{S,a:f(+e)}}},
+{n:'F.1 Operasi pecahan',ref:'Program F.1: Pecahan',F:[['a','Pecahan 1 (mis. 3/4 atau 2 3/4)','2 3/4'],['o','Operasi','+','s',['+','−','×','÷']],['b','Pecahan 2','5/6']],
+run(v){const gc=(a,b)=>b?gc(b,a%b):Math.abs(a),pr=s=>{const m=s.trim().match(/^(-?)(?:(\d+)\s+)?(\d+)\/(\d+)$/)||s.trim().match(/^(-?)()(\d+)()$/);if(!m||m[4]==='0')throw Error('Tulis pecahan seperti 3/4, 2 3/4, atau bilangan bulat.');return[(m[1]?-1:1)*(+(m[2]||0)*+(m[4]||1)+ +m[3]),+(m[4]||1)]},
+[a,b]=pr(v.a),[c,d]=pr(v.b),sy=v.o,S=[['Ubah ke pecahan biasa',`${v.a} = ${a}/${b}<br>${v.b} = ${c}/${d}`]];let n,m,fm;
+if(sy=='+'||sy=='−'){const s=sy=='+'?1:-1;n=a*d+s*c*b;m=b*d;fm=`a/b ${sy} c/d = (ad ${sy} bc)/bd = (${P(a)}·${d} ${sy} ${P(c)}·${b})/(${b}·${d}) = ${n}/${m}`}
+else if(sy=='×'){n=a*c;m=b*d;fm=`(a/b)×(c/d) = ac/bd = (${P(a)}·${P(c)})/(${b}·${d}) = ${n}/${m}`}
+else{if(!c)throw Error('Tidak bisa dibagi nol.');n=a*d;m=b*c;fm=`(a/b)÷(c/d) = (a/b)×(d/c) = ad/bc = (${P(a)}·${d})/(${b}·${P(c)}) = ${n}/${m}`}
+if(m<0){n=-n;m=-m}const g=gc(n,m)||1,sn=n/g,sm=m/g,w=Math.trunc(sn/sm),rm=Math.abs(sn)%sm;
+S.push(['Terapkan rumus',fm],['Sederhanakan (bagi FPB)',`FPB(${Math.abs(n)}, ${m}) = ${g} → ${n}/${m} = <b>${sn}/${sm}</b>`],['Bentuk campuran dan desimal',`${sm>1&&w!=0?`${sn<0?'−':''}${Math.abs(w)} ${rm}/${sm}`:`${sn}/${sm}`}, desimal = ${f(sn/sm)}`],['Panduan Kalkulator',`Pecahan campuran ${v.a}: tekan bilangan bulat → [a b/c] → pembilang → [a b/c] → penyebut. Tanda negatif pakai [(−)], bukan [−].`]);
+return{S,a:`${sn}/${sm} = ${f(sn/sm)}`}}},
+{n:'F.1 Proporsi, rasio, dan persentase',ref:'Program F.1: Pecahan, rasio, persentase',F:[['p','Pecahan bagian, pisahkan dengan spasi','1/2 1/3 1/6'],['t','Total untuk dibagi (opsional)','1200']],
+run(v){const gc=(a,b)=>b?gc(b,a%b):a,Z=v.p.trim().split(/\s+/).map(s=>{const z=s.split('/');return[+z[0],+(z[1]||1)]});if(Z.length<2||Z.some(([a,b])=>!Number.isInteger(a)||!Number.isInteger(b)||a<=0||b<=0))throw Error('Tulis minimal dua pecahan positif seperti 1/2 1/3.');
+const D=Z.reduce((x,[,b])=>x*b/gc(x,b),1),ps=Z.map(([a,b])=>a*D/b),G=ps.reduce(gc),sm=ps.reduce((a,b)=>a+b),t=num(v.t),
+S=[['KPK penyebut',`KPK(${Z.map(z=>z[1]).join(', ')}) = D = <b>${D}</b>`],['Samakan penyebut',Z.map(([a,b],i)=>`${a}/${b} = (${a}·${D/b})/${D} = ${ps[i]}/${D}`).join('<br>')],['Rasio = perbandingan pembilang',`${ps.join(' : ')}${G>1?` = ${ps.map(p=>p/G).join(' : ')}`:''}<br>Jumlah pembilang = ${sm}${sm==D?' = D, jadi seluruh bagian pas satu keseluruhan':` ≠ D (${D}), jadi jumlah bagian bukan satu keseluruhan`}`],['Persentase (x% = x/100)',Z.map(([a,b])=>`${a}/${b} = ${f(a/b)} = ${f(a/b*100)}%`).join('<br>')]];
+if(!isNaN(t))S.push(['Pembagian total',`${f(t)} × pecahan:<br>`+Z.map(([a,b])=>`${f(t)}×${a}/${b} = ${f(t*a/b)}`).join('<br>')]);
+return{S,a:`Rasio ${ps.map(p=>p/G).join(' : ')}`}}},
+{n:'F.1 Desimal berulang → pecahan',ref:'Program F.1: Desimal berulang',F:[['s','Bagian tetap sebelum pengulangan, mis. 0.1','0.1'],['r','Digit yang berulang, mis. 36','36']],
+run(v){const s=v.s.trim(),r=v.r.trim();if(!/^\d+(\.\d*)?$/.test(s)||!/^\d{1,9}$/.test(r))throw Error('Isi bagian tetap seperti 0.1 dan digit berulang berupa angka.');
+const gc=(a,b)=>b?gc(b,a%b):a,m=(s.split('.')[1]||'').length,n=r.length,F=+s.replace('.',''),B=+(s.replace('.','')+r),k=10**(m+n)-10**m,t=B-F,g=gc(t,k);
+return{S:[['Tulis x',`x = ${s}${r}${r}… dengan ${r} berulang: n = ${n} digit berulang, ${m} digit tetap setelah koma`],['Geser koma',`10<sup>${m}</sup>x = ${F}.${r}${r}…<br>10<sup>${m+n}</sup>x = ${B}.${r}${r}…`],['Kurangkan (bagian berulang hilang)',`(10<sup>${m+n}</sup> − 10<sup>${m}</sup>)x = ${B} − ${F}<br>${k}x = ${t}`],['Sederhanakan',`x = ${t}/${k} = <b>${t/g}/${k/g}</b> (FPB = ${g})`],['Pemeriksaan',`${t/g} ÷ ${k/g} = ${f(t/k)}`]],a:`${s}(${r}) = ${t/g}/${k/g}`}}},
+{n:'F.1 Aturan pangkat dan akar',ref:'Program F.1: Indeks',F:[['a','Basis a','2'],['b','Basis b (untuk aⁿ×bⁿ)','3'],['m','Pangkat m','5'],['n','Pangkat n','3']],
+run(v){const a=num(v.a),b=num(v.b),m=num(v.m),n=num(v.n);if(isNaN(a+b+m+n))throw Error('Isi semua kolom dengan angka.');const w=Math.pow,r=w(a,m/n);
+return{S:[['Perkalian basis sama',`a<sup>m</sup>×a<sup>n</sup> = a<sup>m+n</sup> = ${f(a)}<sup>${f(m+n)}</sup> = ${f(w(a,m+n))}`],['Pembagian basis sama',`a<sup>m</sup>÷a<sup>n</sup> = a<sup>m−n</sup> = ${f(a)}<sup>${f(m-n)}</sup> = ${f(w(a,m-n))}`],['Pangkat dipangkatkan',`(a<sup>m</sup>)<sup>n</sup> = a<sup>mn</sup> = ${f(a)}<sup>${f(m*n)}</sup> = ${f(w(a,m*n))}`],['Basis berbeda, pangkat sama',`a<sup>n</sup>×b<sup>n</sup> = (ab)<sup>n</sup> = (${f(a*b)})<sup>${f(n)}</sup> = ${f(w(a*b,n))}`],['Pangkat nol dan negatif',`a<sup>0</sup> = 1 (a ≠ 0)<br>a<sup>−n</sup> = 1/a<sup>n</sup> = 1/${f(w(a,n))} = ${f(w(a,-n))}`],['Pangkat pecahan dan akar',`a<sup>m/n</sup> = ⁿ√(a<sup>m</sup>) = (ⁿ√a)<sup>m</sup><br>${f(a)}<sup>${f(m)}/${f(n)}</sup> = ${isNaN(r)?'tidak real (akar genap dari bilangan negatif)':f(r)}`],['Panduan Kalkulator',`a^(m/n): tekan ${f(a)} → [^] → ( → ${f(m)} → [÷] → ${f(n)} → ) → [=]<br>Akar ke-n: [ⁿ√x] atau [x^(1/y)]. Pangkat negatif: [(−)], bukan [−].`]],a:`a<sup>m+n</sup> = ${f(w(a,m+n))}; a<sup>m/n</sup> = ${isNaN(r)?'tidak real':f(r)}`}}},
+{n:'F.1 Bentuk standar dan notasi teknik (SI)',ref:'Program F.1: Bentuk standar',F:[['x','Bilangan, mis. 0.0000032 atau 45600000','0.0000032']],
+run(v){const x=num(v.x);if(!x||!isFinite(x))throw Error('Isi bilangan bukan nol.');
+const[ms,es]=Math.abs(x).toExponential().split('e'),e=+es,sg=x<0?'−':'',A=+ms,ee=3*Math.floor(e/3),Ae=+(A*10**(e-ee)).toPrecision(12),pf={'-12':'piko (p)','-9':'nano (n)','-6':'mikro (µ)','-3':'mili (m)','0':'tanpa awalan','3':'kilo (k)','6':'mega (M)','9':'giga (G)','12':'tera (T)'}[ee];
+return{S:[['Geser koma ke satu digit di depan',`${f(x)} → ${sg}${ms}, koma digeser ${Math.abs(e)} tempat ke ${e<0?'kanan':'kiri'}`],['Bentuk standar A × 10ⁿ (1 ≤ A < 10)',`${sg}${ms} × 10<sup>${f(e)}</sup>`],['Bentuk teknik (pangkat kelipatan 3)',`Pangkat ${f(e)} → kelipatan 3 terdekat ke bawah adalah ${f(ee)}<br>${sg}${f(Ae)} × 10<sup>${f(ee)}</sup>${pf?`<br>Awalan SI: ${pf}`:''}`],['Panduan Kalkulator',`Ketik ${ms} → [EXP] → ${e<0?'[(−)] → ':''}${Math.abs(e)}. Untuk bentuk teknik gunakan tombol [ENG] bila ada.`]],a:`${sg}${ms} × 10<sup>${f(e)}</sup> = ${sg}${f(Ae)} × 10<sup>${f(ee)}</sup>`}}},
+{n:'F.1 Ketelitian pengukuran dan pembulatan',ref:'Program F.1: Angka signifikan',F:[['a','Pengukuran 1','12.50'],['o','Operasi','×','s',['×','÷']],['b','Pengukuran 2','3.2'],['x','Bilangan untuk round-to-even (opsional)','2.5'],['d','Ke berapa desimal','0']],
+run(v){const sf=s=>{s=s.trim().replace(/^[-+]/,'');let d=s.replace('.','').replace(/^0+/,'');if(!s.includes('.'))d=d.replace(/0+$/,'');return d.length||1},a=num(v.a),b=num(v.b),S=[];if(isNaN(a+b))throw Error('Isi kedua pengukuran dengan angka.');
+const na=sf(v.a),nb=sf(v.b),k=Math.min(na,nb),r=v.o=='×'?a*b:a/b;if(!isFinite(r))throw Error('Pembagian dengan nol.');
+const ex=Math.floor(Math.log10(Math.abs(r)||1)),dp=Math.max(0,k-1-ex),sc=10**(k-1-ex),y=+(r*sc).toPrecision(12),rd=(Math.abs(y%1)==.5?2*Math.round(y/2):Math.round(y))/sc;
+S.push(['Hitung hasil mentah',`${f(a)} ${v.o} ${f(b)} = ${f(r)}`],['Hitung angka signifikan',`${v.a}: ${na} angka signifikan<br>${v.b}: ${nb} angka signifikan<br>Aturan: ikuti yang paling sedikit → ${k} angka signifikan`],['Bulatkan',`${f(r)} dibulatkan ke ${k} angka signifikan = <b>${rd.toFixed(dp)}</b>`]);let an=`${rd.toFixed(dp)} (${k} angka signifikan)`;const x=num(v.x),d=num(v.d);
+if(!isNaN(x)&&!isNaN(d)){const z=+(x*10**d).toPrecision(12),h=Math.abs(z%1)==.5,q=(h?2*Math.round(z/2):Math.round(z))/10**d;S.push(['Round-to-even',`${f(x)} × 10<sup>${d}</sup> = ${f(z)}<br>${h?'Tepat di titik tengah (berakhiran 5) → dibulatkan ke digit genap terdekat':'Bukan titik tengah → pembulatan biasa'}<br>Hasil = <b>${q.toFixed(Math.max(0,d))}</b>`]);an+=`<br>${f(x)} → ${q.toFixed(Math.max(0,d))}`}
+return{S,a:an}}},
+{n:'F.1 Konversi basis lengkap (pecahan, basis 12, jembatan oktal)',ref:'Program F.1: Pergantian basis',F:[['x','Bilangan (boleh ada koma; basis 12: X = 10, Λ atau L = 11)','101101.101'],['bs','Basis asal','2','s',[2,8,10,12,16]]],
+run(v){const B=+v.bs,s=v.x.trim().toUpperCase().replace(/,/g,'.').replace('Λ','L'),vl=c=>c=='X'?10:c=='L'?11:'0123456789ABCDEF'.indexOf(c),dg=(r,b)=>b==12?(r==10?'X':r==11?'Λ':r):'0123456789ABCDEF'[r],[ip,fp='']=s.split('.');
+if(!ip||s.split('.').length>2||[...(ip+fp)].some(c=>vl(c)<0||vl(c)>=B))throw Error('Ada digit yang tidak valid untuk basis '+B+'.');if(ip.length>12||fp.length>12)throw Error('Terlalu panjang (maksimal 12 digit).');
+const iv=[...ip].reduce((t,c)=>t*B+vl(c),0),fv=[...fp].reduce((t,c,i)=>t+vl(c)*B**-(i+1),0),S=[];
+S.push(B!=10?['Ubah ke desimal (nilai tempat)',[...ip].map((c,i)=>`${vl(c)}·${B}<sup>${ip.length-1-i}</sup>`).concat([...fp].map((c,i)=>`${vl(c)}·${B}<sup>−${i+1}</sup>`)).join(' + ')+`<br>= <b>${f(iv+fv)}</b>`]:['Bilangan desimal',f(iv+fv)]);
+const cv=(b,note)=>{let q=iv,L=[],R=iv?'':'0';while(q>0){const r=q%b;L.push(`${q} ÷ ${b} = ${Math.floor(q/b)} sisa ${dg(r,b)}`);R=dg(r,b)+R;q=Math.floor(q/b)}
+let fr=+fv.toFixed(10),M=[],Fs='',i=0;while(fr>0&&i++<8){const t=+(fr*b).toFixed(10),d=Math.floor(t);M.push(`${f(fr)} × ${b} = ${f(t)} → digit ${dg(d,b)}`);Fs+=dg(d,b);fr=+(t-d).toFixed(10)}
+S.push([`Desimal ke basis ${b}${note||''}`,`Bagian bulat (bagi ${b}, baca sisa dari bawah):<br>${L.join('<br>')||'0'}<br>Bagian pecahan (kali ${b}, baca digit dari atas):<br>${M.join('<br>')||'tidak ada'}<br>Hasil: <b>${R}${Fs?'.'+Fs:''}</b>`]);return[R,Fs]};
+const[o1,o2]=cv(8,' (jembatan)'),bits=c=>vl(c).toString(2).padStart(3,'0'),bi=[...o1].map(bits).join('').replace(/^0+(?=.)/,''),bf=[...o2].map(bits).join('').replace(/0+$/,''),pi=bi.padStart(Math.ceil(bi.length/4)*4,'0'),pf=bf.padEnd(Math.ceil(bf.length/4)*4,'0'),hx=z=>z.match(/.{4}/g)?.map(g=>parseInt(g,2).toString(16).toUpperCase()).join('')||'';
+S.push(['Oktal → biner (1 digit oktal = 3 bit)',`${o1}${o2?'.'+o2:''}₈ → ${[...o1].map(bits).join(' ')}${o2?' . '+[...o2].map(bits).join(' '):''}<br>= ${bi}${bf?'.'+bf:''}₂`],['Biner → heksadesimal (kelompok 4 bit dari koma)',`${pi.match(/.{4}/g)?.join(' ')||'0000'}${pf?' . '+pf.match(/.{4}/g).join(' '):''}<br>= <b>${hx(pi)||'0'}${hx(pf)?'.'+hx(pf):''}₁₆</b>`]);
+const[t1,t2]=cv(12);S.push(['Panduan Kalkulator','Mode [BASE-N] (DEC, HEX, BIN, OCT) hanya untuk bilangan bulat. Bagian setelah koma dan basis 12 wajib dihitung manual seperti langkah di atas.']);
+return{S,a:`${f(iv+fv)}<sub>10</sub> = ${bi}${bf?'.'+bf:''}<sub>2</sub> = ${o1}${o2?'.'+o2:''}<sub>8</sub> = ${hx(pi)||'0'}${hx(pf)?'.'+hx(pf):''}<sub>16</sub> = ${t1}${t2?'.'+t2:''}<sub>12</sub>`}}}
+,{n:'F.2 Penyederhanaan dan penguraian kurung',ref:'Program F.2: Pernyataan aljabar',F:[['e','Ekspresi dalam x (kurung berlapis boleh)','3(x + 2) − 2[x − (4 − x)] + (x + 1)(x − 3)']],
+run(v){const L=[],r=qp(v.e,(a,b,c)=>{if(nz(a)>1||nz(b)>1)L.push(`(${qs(a)})(${qs(b)}) = ${qs(c)}`)}),S=[['Konvensi',`Huruf akhir alfabet (x) = variabel, huruf awal = konstanta.<br>Urai kurung dari yang paling dalam. Tanda − di depan kurung membalik semua tanda di dalamnya.`],['Ekspresi',v.e]];
+if(L.length)S.push(['Kalikan dan urai kurung (distributif)',L.join('<br>')]);
+S.push(['Kumpulkan suku sejenis',r.map((c,k)=>[c,k]).reverse().filter(t=>Math.abs(t[0])>1e-9).map(([c,k])=>`suku ${k?'x'+(k>1?`<sup>${k}</sup>`:''):'konstanta'}: ${f(c)}`).join('<br>')||'semua suku saling meniadakan'],['Hasil sederhana',`<b>${qs(r)}</b>`]);
+const a=qp(v.e,null,2)[0],b=qe(r,2);
+S.push(['Pemeriksaan substitusi x = 2',`Soal awal: ${f(a)}<br>Hasil: ${f(b)} ${Math.abs(a-b)<1e-6?'(sama, benar)':'(tidak sama, periksa kembali)'}`],['Panduan Kalkulator','Pengecekan numerik: masukkan soal awal dengan x = 2 lewat [CALC], lalu hasil akhir. Kedua nilai harus identik.']);
+return{S,a:qs(r)}}},
+{n:'F.2 Hukum indeks (suku aljabar)',ref:'Program F.2: Pangkat',F:[['e','Perkalian dan pembagian suku, mis. 3x^2y * 4x^-1y^3 / 6xy^2','3x^2y * 4x^-1y^3 / 6xy^2']],
+run(v){const t=v.e.replace(/\s+/g,'').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').split(/([*\/])/),E={},L={},cl=[],S=[['Aturan',`a<sup>m</sup>×a<sup>n</sup> = a<sup>m+n</sup>; a<sup>m</sup>÷a<sup>n</sup> = a<sup>m−n</sup>; (a<sup>m</sup>)<sup>n</sup> = a<sup>mn</sup>; a<sup>0</sup> = 1; a<sup>−m</sup> = 1/a<sup>m</sup>`]];let c=1;
+for(let i=0;i<t.length;i+=2){const op=i?t[i-1]:'*',m=t[i].match(/^(-?\d*\.?\d*)((?:[a-z](?:\^-?\d+\.?\d*)?)*)$/);if(!m||!t[i])throw Error('Tulis suku seperti 3x^2y atau x^-1, dipisah * atau /.');const k=m[1]===''?1:m[1]=='-'?-1:+m[1],s=op=='*'?1:-1;if(!k)throw Error('Koefisien tidak boleh 0.');c=s>0?c*k:c/k;cl.push(`${s>0?'×':'÷'} ${P(k)}`);
+for(const x of m[2].matchAll(/([a-z])(?:\^(-?\d+\.?\d*))?/g)){const p=x[2]===undefined?1:+x[2];(L[x[1]]=L[x[1]]||[]).push(`${s>0?'+':'−'} ${P(p)}`);E[x[1]]=(E[x[1]]||0)+s*p}}
+const ks=Object.keys(E).sort(),up=ks.filter(x=>E[x]>0),dn=ks.filter(x=>E[x]<0),fv=(x,p)=>x+(p==1?'':`<sup>${f(p)}</sup>`),cs=f(c),nm=(cs=='1'&&up.length?'':cs=='−1'&&up.length?'−':cs)+up.map(x=>fv(x,E[x])).join(''),res=dn.length?`${nm}/${dn.map(x=>fv(x,-E[x])).join('')}`:nm;
+S.push(['Koefisien',`1 ${cl.join(' ')} = <b>${cs}</b>`],['Jumlahkan atau kurangkan pangkat tiap variabel',ks.map(x=>`${x}: 0 ${L[x].join(' ')} = <b>${f(E[x])}</b>`).join('<br>')||'tidak ada variabel'],['Susun hasil',`Pangkat positif tetap di atas, pangkat negatif pindah ke penyebut (a<sup>−m</sup> = 1/a<sup>m</sup>), pangkat 0 menjadi 1 dan hilang.<br><b>${res}</b>`],['Panduan Kalkulator','Cek dengan substitusi, mis. x = 2, y = 3: hitung soal awal dan hasil akhir lewat [CALC]; keduanya harus sama.']);
+return{S,a:res}}},
+{n:'F.2 Logaritma dan ubah basis',ref:'Program F.2: Logaritma',F:[['a','Basis a','2'],['x','Bilangan x','8'],['y','Bilangan y','32'],['n','Pangkat n','3']],
+run(v){const a=num(v.a),x=num(v.x),y=num(v.y),n=num(v.n);if(isNaN(a+x+y+n)||a<=0||a==1||x<=0||y<=0)throw Error('Basis a > 0 dan a ≠ 1, serta x dan y harus positif.');
+const L=Math.log,lg=z=>L(z)/L(a),l10=Math.log10,S=[['Definisi',`y = a<sup>x</sup> ⇔ x = log<sub>a</sub>(y)<br>Basis 10 ditulis log, basis e ≈ 2,71828 ditulis ln`],['Ubah basis',`log<sub>a</sub>(x) = log(x)/log(a) = ln(x)/ln(a)<br>log<sub>${f(a)}</sub>(${f(x)}) = ${f(l10(x))}/${f(l10(a))} = <b>${f(lg(x))}</b><br>Dengan ln: ${f(L(x))}/${f(L(a))} = ${f(L(x)/L(a))}`],['Hukum perkalian',`log<sub>a</sub>(xy) = log<sub>a</sub>x + log<sub>a</sub>y<br>${f(lg(x*y))} = ${f(lg(x))} + ${f(lg(y))} = ${f(lg(x)+lg(y))}`],['Hukum pembagian',`log<sub>a</sub>(x/y) = log<sub>a</sub>x − log<sub>a</sub>y<br>${f(lg(x/y))} = ${f(lg(x))} − ${f(lg(y))} = ${f(lg(x)-lg(y))}`],['Hukum pangkat',`log<sub>a</sub>(x<sup>n</sup>) = n·log<sub>a</sub>x<br>${f(lg(x**n))} = ${f(n)}·${f(lg(x))} = ${f(n*lg(x))}`],['Identitas',`log<sub>a</sub>1 = 0, log<sub>a</sub>a = 1, a<sup>log<sub>a</sub>x</sup> = x = ${f(a**lg(x))}<br>log<sub>a</sub>b = 1/log<sub>b</sub>a`],['Persamaan eksponen a<sup>t</sup> = y',`t = log<sub>a</sub>(y) = log(y)/log(a) = ${f(l10(y))}/${f(l10(a))} = <b>${f(lg(y))}</b>`],['Panduan Kalkulator',`log<sub>${f(a)}</sub>(${f(x)}) tanpa tombol log<sub>■</sub>□: tekan [log] → ${f(x)} → [)] → [÷] → [log] → ${f(a)} → [)] → [=]. Untuk basis e pakai [ln].`]];
+return{S,a:`log<sub>${f(a)}</sub>(${f(x)}) = ${f(lg(x))}<br>log<sub>${f(a)}</sub>(${f(y)}) = ${f(lg(y))}`}}},
+{n:'F.2 Pecahan aljabar',ref:'Program F.2: Pecahan aljabar',F:[['p','Pembilang 1','x + 2'],['q','Penyebut 1','x^2 - 1'],['o','Operasi','+','s',['+','−','×','÷']],['r','Pembilang 2','3'],['s','Penyebut 2','x + 1']],
+run(v){const[p1,q1,p2,q2]=['p','q','r','s'].map(k=>qp(v[k])),o=v.o,S=[['Pecahan',`(${qs(p1)}) / (${qs(q1)}) ${o} (${qs(p2)}) / (${qs(q2)})`]];let N,Dn,fm;
+if(o=='+'||o=='−'){N=qa(qm(p1,q2),o=='+'?qm(p2,q1):qn(qm(p2,q1)));Dn=qm(q1,q2);fm=`(a/b) ${o} (c/d) = (ad ${o} bc)/bd<br>Pembilang: (${qs(p1)})(${qs(q2)}) ${o} (${qs(p2)})(${qs(q1)}) = ${qs(N)}<br>Penyebut: (${qs(q1)})(${qs(q2)}) = ${qs(Dn)}`}
+else if(o=='×'){N=qm(p1,p2);Dn=qm(q1,q2);fm=`(a/b)×(c/d) = ac/bd<br>Pembilang = ${qs(N)}<br>Penyebut = ${qs(Dn)}`}
+else{N=qm(p1,q2);Dn=qm(q1,p2);fm=`(a/b)÷(c/d) = (a/b)×(d/c) = ad/bc<br>Pembilang = (${qs(p1)})(${qs(q2)}) = ${qs(N)}<br>Penyebut = (${qs(q1)})(${qs(p2)}) = ${qs(Dn)}`}
+if(nz(Dn)==0)throw Error('Penyebut hasil bernilai nol.');S.push(['Terapkan aturan pecahan',fm]);
+const g=qg(N.slice(),Dn.slice());let N2=N,D2=Dn;
+if(g.length>1){N2=qd(N,g)[0];D2=qd(Dn,g)[0];S.push(['Sederhanakan (coret faktor persekutuan)',`Faktor persekutuan = ${qs(g)}<br>(${qs(N)})/(${qs(Dn)}) = (${qs(N2)})/(${qs(D2)})`])}else S.push(['Sederhanakan','Tidak ada faktor persekutuan, bentuk sudah paling sederhana.']);
+const x=[3,5,7,11].find(z=>[q1,q2,p2,D2].every(w=>Math.abs(qe(w,z))>1e-6)),A=qe(p1,x)/qe(q1,x),B=qe(p2,x)/qe(q2,x),og=o=='+'?A+B:o=='−'?A-B:o=='×'?A*B:A/B,nw=qe(N2,x)/qe(D2,x);
+S.push([`Pemeriksaan substitusi x = ${x}`,`Soal awal: ${f(og)}<br>Hasil: ${f(nw)} ${Math.abs(og-nw)<1e-6?'(sama)':'(tidak sama)'}`],['Ingat','(x+y)/z = x/z + y/z boleh, tetapi x/(y+z) ≠ x/y + x/z.']);
+return{S,a:`(${qs(N2)}) / (${qs(D2)})`}}},
+{n:'F.2 Pembagian polinomial bersusun',ref:'Program F.2: Pembagian polinomial',F:[['n','Yang dibagi (dalam x)','2x^3 - 5x + 7'],['d','Pembagi','x - 2']],
+run(v){const N=qp(v.n),d=qp(v.d);if(nz(d)==0)throw Error('Pembagi tidak boleh nol.');
+const zs=a=>a.length?a.map((c,k)=>[c,k]).reverse().map(([c,k],i)=>(i?(c<0?' − ':' + '):(c<0?'−':''))+f(Math.abs(c))+(k?'x'+(k>1?`<sup>${k}</sup>`:''):'')).join(''):'0',
+S=[['Urutkan dan sisipkan suku nol',`Dari pangkat tertinggi ke terendah. Pangkat yang hilang ditulis 0·x<sup>k</sup> agar kolom sejajar.<br>Yang dibagi: ${zs(N)}<br>Pembagi: ${zs(d)}`]];
+let r=N.slice(),q=Array(Math.max(N.length-d.length+1,1)).fill(0),i=0;
+while(r.length>=d.length&&i<30){const k=r.length-d.length,c=r[r.length-1]/d[d.length-1],t=Array(r.length).fill(0);d.forEach((x,j)=>t[j+k]=x*c);q[k]=c;const top=`${f(r[r.length-1])}x<sup>${r.length-1}</sup> ÷ ${f(d[d.length-1])}x<sup>${d.length-1}</sup> = ${f(c)}x<sup>${k}</sup>`;
+r=r.map((x,j)=>x-t[j]);r.pop();S.push([`Putaran ${++i}`,`Bagi suku depan: ${top} (suku hasil bagi)<br>Kalikan pembagi: ${f(c)}x<sup>${k}</sup>·(${qs(d)}) = ${zs(t)}<br>Kurangkan (hati-hati tanda): sisa = ${zs(r)}`])}
+const qq=qt(q.slice()),rr=qt(r.slice()),ck=qa(qm(d,qq),rr);
+S.push(['Hasil',`Hasil bagi = <b>${qs(qq)}</b><br>Sisa = <b>${qs(rr)}</b>`],['Pemeriksaan',`pembagi × hasil bagi + sisa = ${qs(ck)} ${qs(ck)==qs(N)?'(sama dengan yang dibagi)':'(tidak sama)'}`]);
+return{S,a:`${qs(qq)}${nz(rr)?` dengan sisa ${qs(rr)}`:' (habis dibagi)'}`}}},
+{n:'F.2 Faktorisasi kuadratik',ref:'Program F.2: Faktorisasi',F:[['a','a (koefisien x²)','6'],['b','b (koefisien x)','11'],['c','c (konstanta)','-10']],
+run(v){const a=num(v.a),b=num(v.b),c=num(v.c);if(![a,b,c].every(Number.isInteger)||!a)throw Error('Gunakan a, b, c bilangan bulat dan a ≠ 0.');
+const gc=(x,y)=>y?gc(y,x%y):Math.abs(x),d=b*b-4*a*c,rt=Math.round(Math.sqrt(Math.max(d,0))),qd2=(z,w)=>poly([[z,1],[w,0]].filter(t=>t[0])),
+S=[['Bentuk',poly([[a,2],[b,1],[c,0]].filter(t=>t[0]))],['Uji faktor sederhana',`D = b² − 4ac = ${P(b)}² − 4·${P(a)}·${P(c)} = <b>${f(d)}</b><br>${d>=0&&rt*rt==d?`${f(d)} = ${rt}², bilangan kuadrat sempurna → ada faktor linear sederhana`:`${f(d)} bukan bilangan kuadrat sempurna → tidak punya faktor linear sederhana`}${b==0&&a*c<0?'<br>Bentuk selisih dua kuadrat: A² − B² = (A − B)(A + B)':''}`]];
+if(d<0||rt*rt!=d)return{S,a:'Tidak bisa difaktorkan dengan bilangan bulat.'};
+if(!c){const e=`x(${qd2(a,b)})`;S.push(['Faktor persekutuan',`c = 0, jadi x adalah faktor persekutuan: ${e}`]);return{S,a:e}}
+const ac=a*c;let f1,f2;for(let u=-Math.abs(ac);u<=Math.abs(ac);u++){if(u&&ac%u==0&&u+ac/u==b){f1=u;f2=ac/u;break}}
+S.push(['Cari dua faktor dari ac',`ac = ${P(a)}·${P(c)} = ${f(ac)}, |ac| = ${f(Math.abs(ac))}<br>${c>0?`c > 0 → f₁ + f₂ = |b| = ${f(Math.abs(b))}, kedua faktor bertanda sama dengan b`:`c < 0 → |f₁ − f₂| = |b| = ${f(Math.abs(b))}, faktor yang lebih besar bertanda sama dengan b`}<br>Ditemukan f₁ = ${f(f1)}, f₂ = ${f(f2)} (f₁·f₂ = ${f(f1*f2)}, f₁ + f₂ = ${f(f1+f2)})`]);
+for(const[u,w]of[[f1,f2],[f2,f1]]){const g1=(a<0?-1:1)*gc(a,u),g2=c*g1/u;if(Number.isInteger(g2)&&g2*a/g1==w){const inn=qd2(a/g1,u/g1);S.push(['Pecah bx dan kelompokkan dua-dua',`${poly([[a,2],[u,1],[w,1],[c,0]].filter(t=>t[0]))}<br>= (${poly([[a,2],[u,1]].filter(t=>t[0]))}) + (${qd2(w,c)})<br>= ${g1==1?'':f(g1)}x(${inn}) + ${P(g2)}(${inn})<br>= (${qd2(g1,g2)})(${inn})`]);break}}
+const rs=z=>{let n=-b+z*rt,m=2*a,g=gc(n,m)||1;n/=g;m/=g;if(m<0){n=-n;m=-m}return[n,m]},[n1,m1]=rs(1),[n2,m2]=rs(-1),k=a/(m1*m2),F1=qd2(m1,-n1),F2=qd2(m2,-n2),fin=`${k==1?'':k==-1?'−':f(k)}(${F1})(${F2})`,ck=qm(qm([-n1,m1],[-n2,m2]),[k]);
+S.push(['Bentuk faktor',`Akar: x = ${f(n1)}/${f(m1)} dan x = ${f(n2)}/${f(m2)}<br>${poly([[a,2],[b,1],[c,0]].filter(t=>t[0]))} = <b>${fin}</b>`],['Pemeriksaan (kalikan kembali)',`${fin} = ${qs(ck)} ${qs(ck)==qs([c,b,a])?'(sama dengan soal)':'(tidak sama)'}`],['Panduan Kalkulator',`Verifikasi akar: [MODE] → EQN → ax² + bx + c = 0, masukkan a = ${f(a)}, b = ${f(b)}, c = ${f(c)}. Akar rasional x = p/q sesuai faktor (qx − p). Bisa juga dicek dengan substitusi x = 2 lewat [CALC].`]);
+return{S,a:fin}}}
+,{n:'F.3 Nilai pernyataan dan pengurungan (Horner)',ref:'Program F.3: Pernyataan dan persamaan',F:[['e','Polinomial f(x)','2x^3 - 5x + 1'],['x','Nilai x','-3']],
+run(v){const a=qp(v.e),x=num(v.x);if(isNaN(x))throw Error('Isi x dengan angka.');if(a.length<2)throw Error('Masukkan polinomial yang memuat x.');
+const T=a.map((c,k)=>[c,k]).filter(t=>Math.abs(t[0])>1e-9).reverse(),[val,L]=hn(a,x),J=u=>u.map((w,i)=>(i?(w<0?' − ':' + '):(w<0?'−':''))+f(Math.abs(w))).join(''),
+sb=T.map(([c,k],i)=>(i?(c<0?' − ':' + '):(c<0?'−':''))+f(Math.abs(c))+(k?`(${f(x)})${k>1?'<sup>'+k+'</sup>':''}`:'')).join('');
+const S=[['Pernyataan atau persamaan?','Pernyataan tidak memakai tanda = dan hanya dievaluasi nilainya. Huruf awal alfabet = konstanta, huruf akhir (x) = variabel.'],['Substitusi dengan tanda kurung',`f(x) = ${qs(a)}<br>f(${P(x)}) = ${sb}<br>= ${J(T.map(([c,k])=>c*x**k))} = ${f(T.reduce((s,[c,k])=>s+c*x**k,0))}`],['Bentuk pengurungan (nested)',`${qs(a)}<br>= ${nest(a)}<br>Suku yang hilang tetap ditulis dengan koefisien 0.`],['Hitung dari kurung terdalam',L.join('<br>')],['Hasil',`f(${f(x)}) = <b>${f(val)}</b>`],['Panduan Kalkulator',`Tanpa tombol pangkat, ketik berurutan:<br>${ks(a,x)}`]];
+return{S,a:`f(${f(x)}) = ${f(val)}`}}},
+{n:'F.3 Teorema sisa dan teorema faktor',ref:'Program F.3: Teorema sisa dan faktor',F:[['e','Polinomial f(x)','2x^3 + x^2 - 13x + 6'],['d','Pembagi linear (qx − p)','x - 2']],
+run(v){const a=qp(v.e),d=qp(v.d);if(a.length<2||d.length!=2||!d[1])throw Error('Pembagi harus linear, seperti x − 2 atau 2x − 1.');
+const r=-d[0]/d[1],[R,L]=hn(a,r),S=[['Teorema sisa','f(x) ÷ (x − a) → sisa R = f(a)<br>f(x) ÷ (x + a) = (x − (−a)) → R = f(−a)<br>f(x) ÷ (qx − p) → R = f(p/q)'],['Akar pembagi',`${qs(d)} = 0 → x = ${f(r)}`],['Hitung f dengan pengurungan',`f(x) = ${nest(a)}<br>`+L.join('<br>')],['Sisa',`R = f(${f(r)}) = <b>${f(R)}</b>`],['Teorema faktor',Math.abs(R)<1e-9?`f(${f(r)}) = 0 → (${qs(d)}) <b>adalah faktor</b> dari f(x)`:`f(${f(r)}) ≠ 0 → (${qs(d)}) bukan faktor dari f(x)`]],c0=a[0];
+if(Math.abs(c0)<1e-9)S.push(['Cari akar uji','Suku konstanta 0, jadi x adalah faktor dari f(x) (f(0) = 0).']);
+else if(Number.isInteger(c0)&&Math.abs(c0)<=2000){const ds=[];for(let i=1;i<=Math.abs(c0);i++)if(c0%i==0)ds.push(i,-i);ds.sort((p,q)=>Math.abs(p)-Math.abs(q)||q-p);S.push(['Cari akar uji (faktor bulat dari suku konstanta)',`Faktor dari ${f(c0)}: ${ds.map(z=>f(z)).join(', ')}<br>`+ds.map(z=>{const w=hn(a,z)[0];return`f(${z}) = ${f(w)}${Math.abs(w)<1e-9?` ← akar, (x ${z<0?'+':'−'} ${Math.abs(z)}) faktor`:''}`}).join('<br>')])}
+S.push(['Panduan Kalkulator',`Pengurungan: ${ks(a,r)}<br>Mencari akar cepat: [MODE] → TABLE, f(x) = ${qs(a)}, Start = −5, End = 5, Step = 1. Cari baris f(x) = 0 lalu buktikan manual.`]);
+return{S,a:`R = f(${f(r)}) = ${f(R)}${Math.abs(R)<1e-9?' (faktor)':''}`}}},
+{n:'F.3 Faktorisasi polinomial kubik dan kuartik',ref:'Program F.3: Faktorisasi polinomial',F:[['e','Polinomial derajat 3 atau 4 (koefisien bulat)','x^4 - 2x^3 - 7x^2 + 8x + 12']],
+run(v){let cur=qp(v.e).map(c=>+c.toFixed(9));const n0=cur.length-1;if(n0<3||n0>4||cur.some(c=>!Number.isInteger(c)))throw Error('Masukkan polinomial derajat 3 atau 4 dengan koefisien bilangan bulat.');
+const dv=mod('F.2 Pembagian polinomial bersusun'),fq=mod('F.2 Faktorisasi kuadratik'),F=[],fx=z=>z==0?'x':`(x ${z<0?'+':'−'} ${Math.abs(z)})`,
+S=[['Prosedur',n0==3?'Kubik: (1) cari faktor linear dengan teorema faktor, (2) bagi bersusun untuk mendapat kuadratik, (3) uji diskriminan q² − 4pr.':'Kuartik: cari faktor linear pertama, bagi menjadi kubik, cari faktor linear kedua, bagi menjadi kuadratik, lalu uji diskriminan.'],['Polinomial awal',qs(cur)]];let k=0;
+while(cur.length>3){k++;const c0=cur[0],ds=c0==0?[0]:[];if(c0)for(let i=1;i<=Math.abs(c0);i++)if(c0%i==0)ds.push(i,-i);ds.sort((p,q)=>Math.abs(p)-Math.abs(q)||q-p);const T=[];let a=null;
+for(const z of ds){const w=hn(cur,z)[0];T.push(`f(${z}) = ${f(w)}`);if(Math.abs(w)<1e-9){a=z;break}}
+S.push([`Faktor linear ke-${k} (teorema faktor)`,`Faktor bulat dari suku konstanta ${f(c0)}: ${c0?ds.map(z=>f(z)).join(', '):'0'}<br>${T.join('<br>')}<br>${a===null?'Tidak ada akar bulat.':`f(${a}) = 0 → ${fx(a)} adalah faktor`}`]);
+if(a===null)return{S,a:'Tidak ditemukan akar bulat, faktorisasi dengan metode ini berhenti.'};
+const dd=[-a,1],rr=dv.run({n:ptxt(cur),d:ptxt(dd)});rr.S.forEach(s=>S.push([`Bagi bersusun oleh ${fx(a)}: ${s[0]}`,s[1]]));F.push(fx(a));cur=qd(cur,dd)[0].map(c=>+c.toFixed(9))}
+const r=fq.run({a:cur[2],b:cur[1],c:cur[0]});r.S.forEach(s=>S.push([`Kuadratik sisa: ${s[0]}`,s[1]]));
+const last=r.a.startsWith('Tidak')?`(${qs(cur)})`:r.a;S.push(['Hasil akhir',`${qs(qp(v.e))} = <b>${F.join('')}${last}</b>`]);
+return{S,a:`${F.join('')}${last}`}}},
+{n:'F.3 Transposisi: bongkar lapisan luar ke dalam',ref:'Program F.3: Transposisi rumus',F:[['o','Lapisan dari dalam ke luar, pisahkan dengan ; (pakai + − × ÷ ^ √ log ln)','+3 ; ×2 ; √ ; −1'],['y','Nilai y (hasil rumus)','5']],
+run(v){const Ls=v.o.split(';').map(s=>s.trim().replace(/\u2212/g,'-').replace(/\*/g,'×').replace(/\//g,'÷')).filter(Boolean),y=num(v.y);if(!Ls.length||isNaN(y))throw Error('Isi lapisan dan nilai y.');
+const W=e=>e=='x'?e:`(${e})`,op=[];let e='x';
+for(const s of Ls){const m=s.match(/^([+\-×÷^])\s*(-?\d*\.?\d+)$/);if(m){const k=+m[2];if((m[1]=='×'||m[1]=='÷')&&!k)throw Error('Pengali atau pembagi tidak boleh 0.');op.push([m[1],k]);e=m[1]=='+'?`${W(e)} + ${f(k)}`:m[1]=='-'?`${W(e)} − ${f(k)}`:m[1]=='×'?`${f(k)}·${W(e)}`:m[1]=='÷'?`${W(e)}/${f(k)}`:`${W(e)}<sup>${f(k)}</sup>`}
+else if(s=='√'||/^sqrt$/i.test(s)){op.push(['√']);e=`√(${e})`}else if(/^log$/i.test(s)){op.push(['log']);e=`log(${e})`}else if(/^ln$/i.test(s)){op.push(['ln']);e=`ln(${e})`}else throw Error('Lapisan tidak dikenali: '+s)}
+const S=[['Rumus',`y = ${e}`],['Aturan transposisi','Bongkar dari lapisan paling luar ke paling dalam. Setiap operasi diganti kebalikannya: + ↔ −, × ↔ ÷, pangkat ↔ akar, log ↔ eksponensial.']];let t=y;
+for(let j=op.length-1;j>=0;j--){const[o,k]=op[j];let nt,tx;
+if(o=='+'){nt=t-k;tx=`${f(t)} − ${P(k)}`}else if(o=='-'){nt=t+k;tx=`${f(t)} + ${P(k)}`}else if(o=='×'){nt=t/k;tx=`${f(t)} ÷ ${P(k)} (syarat: ${f(k)} ≠ 0)`}else if(o=='÷'){nt=t*k;tx=`${f(t)} × ${P(k)}`}
+else if(o=='^'){if(k==0)throw Error('Pangkat 0 tidak bisa dibalik.');nt=t<0&&k%2==0?NaN:Math.sign(t)*Math.pow(Math.abs(t),1/k);tx=`${f(k)}√(${f(t)}) = ${f(t)}<sup>1/${f(k)}</sup>${k%2==0?' (akar genap bisa ±, dipakai nilai positif)':''}`}
+else if(o=='√'){if(t<0){S.push([`Lapisan ${j+1}: √`,`Nilai ${f(t)} < 0, sedangkan √ tidak pernah negatif → tidak ada solusi real.`]);return{S,a:'Tidak ada solusi real.'}}nt=t*t;tx=`kuadratkan: (${f(t)})² (syarat: ${f(t)} ≥ 0)`}
+else if(o=='log'){nt=10**t;tx=`10<sup>${f(t)}</sup>`}else{nt=Math.exp(t);tx=`e<sup>${f(t)}</sup>`}
+if(isNaN(nt)){S.push([`Lapisan ${j+1}`,'Tidak ada solusi real (akar genap dari bilangan negatif).']);return{S,a:'Tidak ada solusi real.'}}
+S.push([`Bongkar lapisan ${j+1}: ${Ls[j]}`,`${tx} = <b>${f(nt)}</b>`]);t=nt}
+let w=t;for(const[o,k]of op)w=o=='+'?w+k:o=='-'?w-k:o=='×'?w*k:o=='÷'?w/k:o=='^'?Math.pow(w,k):o=='√'?Math.sqrt(w):o=='log'?Math.log10(w):Math.log(w);
+S.push(['Pemeriksaan',`Substitusi x = ${f(t)} ke rumus: y = ${f(w)} ${Math.abs(w-y)<1e-6?'(sama dengan y yang diberikan)':'(tidak sama, periksa kembali)'}`],['Panduan Kalkulator','Akar ke-n: [ⁿ√x] atau [^] dengan ( 1 ÷ n ). Negatif pakai [(−)]. Log basis 10 = [log], basis e = [ln], kebalikannya [10^x] atau [e^x].']);
+return{S,a:`x = ${f(t)}`}}},
+{n:'F.3 Transposisi: variabel target ganda',ref:'Program F.3: Transposisi rumus',F:[['a','Sisi kiri, pembilang','3x + 2'],['b','Sisi kiri, penyebut','x - 1'],['c','Sisi kanan, pembilang','2x + 5'],['d','Sisi kanan, penyebut','4']],
+run(v){const[p1,q1,p2,q2]=['a','b','c','d'].map(k=>qp(v[k])),A=qm(p1,q2),B=qm(p2,q1),C=qa(A,qn(B)),S=[['Persamaan',`(${qs(p1)}) / (${qs(q1)}) = (${qs(p2)}) / (${qs(q2)})`],['Hilangkan penyebut (kalikan silang)',`(${qs(p1)})(${qs(q2)}) = (${qs(p2)})(${qs(q1)})<br>Uraikan kurung: ${qs(A)} = ${qs(B)}`],['Syarat pembatasan',[[q1,'penyebut kiri'],[q2,'penyebut kanan']].map(([q,t])=>q.length==2?`${t} ${qs(q)} ≠ 0 → x ≠ ${f(-q[0]/q[1])}`:`${t} = ${qs(q)} ≠ 0`).join('<br>')]];
+if(C.length>2){S.push(['Kumpulkan semua suku ke kiri',`${qs(C)} = 0 (derajat ${C.length-1}), bukan persamaan linear. Gunakan topik Persamaan kuadrat atau faktorisasi.`]);return{S,a:`${qs(C)} = 0`}}
+const A1=A[1]||0,B1=B[1]||0,A0=A[0]||0,B0=B[0]||0,c1=A1-B1,c0=B0-A0;
+S.push(['Kumpulkan suku x ke kiri, suku lain ke kanan',`${f(A1)}x − ${P(B1)}x = ${f(B0)} − ${P(A0)}`],['Faktorkan x keluar',`x(${f(A1)} − ${P(B1)}) = ${f(c0)}<br>x(${f(c1)}) = ${f(c0)}`]);
+if(Math.abs(c1)<1e-12)return{S,a:Math.abs(c0)<1e-12?'Identitas: x berapa pun (sesuai syarat penyebut).':'Tidak ada solusi.'};
+const x=c0/c1;S.push(['Bagi kedua sisi dengan koefisien x',`x = ${f(c0)} / ${f(c1)} = <b>${f(x)}</b> (syarat: ${f(c1)} ≠ 0)`]);
+const ok=[q1,q2].every(q=>Math.abs(qe(q,x))>1e-9),L=qe(p1,x)/qe(q1,x),R=qe(p2,x)/qe(q2,x);
+S.push(['Cek syarat dan substitusi',ok?`Penyebut tidak nol. Kiri = ${f(L)}, kanan = ${f(R)} ${Math.abs(L-R)<1e-6?'(sama)':'(tidak sama)'}`:'Nilai x membuat penyebut nol, jadi ditolak (tidak ada solusi).'],['Panduan Kalkulator',`Hitung x = ${f(c0)} ÷ ${f(c1)} dengan tombol pecahan: ${f(c0)} → [■/□] → ${f(c1)} → [=]. Negatif pakai [(−)].`]);
+return{S,a:ok?`x = ${f(x)}`:'Tidak ada solusi (x ditolak oleh syarat penyebut).'}}}
+,{n:'F.4 Grafik persamaan & tabel Kartesius',ref:'Program F.4: Grafik persamaan (hlm. 143–151)',F:[['e','Persamaan y = f(x) (polinomial dalam x)','2x^3 - 3x^2 - 12x + 5'],['x0','Batas awal x',' -3'],['x1','Batas akhir x','4'],['st','Kenaikan (step) x','1']],
+run(v){const a=qp(v.e),x0=num(v.x0),x1=num(v.x1),st=num(v.st);if(isNaN(x0+x1+st)||st<=0||x1<=x0)throw Error('Pastikan batas awal < batas akhir dan step > 0.');
+const nSteps=Math.round((x1-x0)/st);if(nSteps>40)throw Error('Maksimal 40 titik agar tabel terbaca rapi.');
+const deg=a.length-1,pts=[];for(let i=0;i<=nSteps;i++){const x=+(x0+i*st).toFixed(9);pts.push([x,deg>=2?hn(a,x)[0]:qe(a,x)])}
+const ys=pts.map(p=>p[1]),ymin=Math.min(...ys),ymax=Math.max(...ys),
+S=[['Konvensi sumbu Kartesius',`Persamaan: <b>y = ${qs(a)}</b><br>Variabel independen <b>x</b> (absis) pada sumbu horizontal, variabel dependen <b>y</b> (ordinat) pada sumbu vertikal, berpotongan di titik asal <b>(0, 0)</b>.`]];
+if(deg>=2)S.push(['Bentuk pengurungan bersarang (Horner)',`Karena derajat polinomial ≥ 2, evaluasi y memakai metode pengurungan dari Program F.3 (suku yang hilang diberi koefisien 0):<br>y = <b>${nest(a)}</b>`]);
+S.push(['Tabel pasangan teratur (x, y)',`<pre>   x       |      y      | Pasangan (x, y)\n-----------+-------------+-----------------\n${pts.map(([x,y])=>`${f(x).padStart(9)}  | ${f(y).padStart(11)} | (${f(x)}, ${f(y)})`).join('\n')}</pre>`],['Aturan penskalaan & penggambaran kurva',`Rentang sumbu-x: [${f(x0)}, ${f(x1)}] (interval ${f(st)})<br>Rentang sumbu-y: [${f(ymin)}, ${f(ymax)}]<br>• Skala sumbu-x dan sumbu-y boleh berbeda, tetapi <b>wajib konsisten</b> di sepanjang masing-masing sumbu.<br>• ${deg<=1?'Karena persamaan linear (derajat ≤ 1), hubungkan titik-titik menggunakan <b>penggaris lurus</b>.':'Karena persamaan lengkung (derajat ≥ 2), hubungkan titik-titik dengan <b>kurva lengkung mulus (smooth curve)</b>, bukan garis patah-patah.'}`],['Panduan Kalkulator',`<b>MODE TABLE:</b><br>1. Tekan [MODE] → pilih TABLE.<br>2. Ketik f(x) = ${ptxt(a)} (variabel X: [ALPHA] + [)]).<br>3. Isi Start = ${f(x0)}, End = ${f(x1)}, Step = ${f(st)}.<br>4. Salin pasangan (X, f(X)) ke kertas grafik.<br><b>Titik tunggal [CALC]:</b> ketik ekspresi → [CALC] → masukkan x (pakai [(−)] untuk negatif) → [=].`]);
+return{S,a:`${pts.length} pasangan teratur diplot dari (${f(pts[0][0])}, ${f(pts[0][1])}) sampai (${f(pts[pts.length-1][0])}, ${f(pts[pts.length-1][1])})`}}},
+{n:'F.4 Rumus lembar-kerja (Spreadsheet) & grafik',ref:'Program F.4: Menggunakan lembar-kerja (hlm. 152–161)',F:[['e','Persamaan y = f(x) (dalam x)','3x^2 - 4x + 2'],['cx','Sel awal nilai x (mis. A2)','A2'],['cy','Sel awal rumus y (mis. B2)','B2'],['n','Jumlah baris data','8'],['abs','Sel konstanta tetap (opsional, mis. $C$1)','']],
+run(v){const a=qp(v.e),cx=v.cx.trim().toUpperCase(),cy=v.cy.trim().toUpperCase(),n=Math.round(num(v.n)),ab=v.abs.trim().toUpperCase();
+const mc=cx.match(/^([A-Z]+)(\d+)$/),my=cy.match(/^([A-Z]+)(\d+)$/);if(!mc||!my||isNaN(n)||n<2||n>200)throw Error('Format sel seperti A2 dan B2, serta jumlah baris antara 2 sampai 200.');
+const r0=+mc[2],r1=r0+n-1,xEnd=`${mc[1]}${r1}`,yEnd=`${my[1]}${+my[2]+n-1}`;
+const toEx=p=>p.map((c,k)=>[+c.toFixed(9),k]).filter(t=>Math.abs(t[0])>1e-9).reverse().map(([c,k],i)=>{const sg=c<0?(i?' - ':'-'):(i?' + ':''),ac=Math.abs(c),cf=(ac==1&&k)?'':String(ac)+'*';return sg+(k?`${cf}${cx}${k>1?'^'+k:''}`:String(ac))}).join('')||'0';
+const fml='='+toEx(a),S=[['Struktur sel dan rentang',`• Alamat sel ditulis <code>[Kolom][Baris]</code>. Nilai x pertama diletakkan di <b>${cx}</b> sampai <b>${xEnd}</b> (rentang <code>${cx}:${xEnd}</code>).<br>• Nilai y dihitung di <b>${cy}</b> sampai <b>${yEnd}</b> (rentang <code>${cy}:${yEnd}</code>).`],['Konversi ke rumus baku spreadsheet',`Persamaan: y = ${qs(a)}<br>Aturan wajib: diawali tanda <code>=</code>, perkalian eksplisit memakai <code>*</code>, pembagian <code>/</code>, dan pangkat <code>^</code>.<br>Ketik di sel <b>${cy}</b>:<br><pre>${fml}</pre>`],['Referensi relatif vs. absolut ($)',`• Saat rumus di <b>${cy}</b> disalin ke bawah (<i>fill down</i>) sampai <b>${yEnd}</b>, referensi relatif <code>${cx}</code> otomatis berubah menjadi <code>${mc[1]}${r0+1}</code>, <code>${mc[1]}${r0+2}</code>, dst.${ab?`<br>• Karena merujuk pada sel parameter tetap <b>${ab}</b>, tanda dolar <code>$</code> wajib dipertahankan (mis. <code>=${ab}*${cx}+...</code>) agar sel konstanta tidak ikut bergeser saat disalin.`:'<br>• Jika rumus melibatkan sel konstanta di luar tabel (misal <code>C1</code>), wajib dikunci memakai tanda dolar <code>$C$1</code> (referensi absolut) sebelum disalin.'}`],['Tipe grafik wajib: XY (Scatter)',`1. Sorot kedua kolom data: <code>${cx}:${yEnd}</code>.<br>2. Pilih <i>Insert Chart</i> → wajib pilih tipe <b>XY (Scatter)</b> dengan garis penghubung halus.<br>3. <b>Dilarang memakai Line Chart</b> karena <i>Line Chart</i> menganggap sumbu-x sebagai label kategori berjarak sama, bukan skala numerik Kartesius yang proporsional.`],['Panduan Kalkulator',`Sebelum memplot di spreadsheet, uji 2 nilai sel awal dan akhir (mis. x di ${cx} dan ${xEnd}) pada kalkulator memakai tombol [CALC] untuk memastikan rumus spreadsheet tidak salah tanda atau kurung.`]];
+return{S,a:`Sel ${cy}: <code>${fml}</code> | Grafik: XY (Scatter) untuk rentang ${cx}:${yEnd}`}}},
+{n:'F.4 Ketaksamaan linear & pecahan bervariabel',ref:'Program F.4: Ketaksamaan (hlm. 162–165)',F:[['t','Jenis ketaksamaan','1','s',['1. Linear: ax + b ≷ cx + d','2. Ganda: L ≷ ax + b ≷ R','3. Pecahan: (ax + b)/(cx + d) ≷ k']],['l','Sisi kiri (atau batas bawah L pada jenis 2)','3x - 5'],['op','Tanda ketaksamaan','<','s',['<','<=','>','>=']],['r','Sisi kanan (atau ax + b pada jenis 2)','5x + 7'],['u','Batas atas R (khusus jenis 2, kosongkan selain jenis 2)','']],
+run(v){const tp=v.t[0],op=v.op,disp=s=>s.replace('<=','≤').replace('>=','≥'),flip=s=>({'<':'>','>':'<','<=':'>=','>=':'<='}[s]),inc=op.includes('='),dot=inc?'● (tertutup, batas termasuk)':'○ (terbuka, batas tidak termasuk)',S=[];
+if(tp=='1'){const L=qp(v.l),R=qp(v.r);if(L.length>2||R.length>2)throw Error('Jenis 1 khusus bentuk linear ax + b ≷ cx + d.');
+const a=L[1]||0,b=L[0]||0,c=R[1]||0,d=R[0]||0,k=a-c,m=d-b;
+S.push(['Ketaksamaan awal',`${qs(L)} ${disp(op)} ${qs(R)}`],['Hukum 1 (Tambah/kurang pada kedua sisi)',`Kumpulkan suku x ke kiri dan konstanta ke kanan (arah tanda tetap):<br>(${f(a)} − ${P(c)})x ${disp(op)} ${f(d)} − ${P(b)}<br>${f(k)}x ${disp(op)} ${f(m)}`]);
+if(Math.abs(k)<1e-12){const ok=op=='<'?0<m:op=='<='?0<=m:op=='>'?0>m:0>=m;S.push(['Evaluasi',`0 ${disp(op)} ${f(m)} bernilai <b>${ok?'BENAR untuk semua x':'SALAH (tidak ada solusi)'}</b>.`]);return{S,a:ok?'Semua bilangan real x':'Tidak ada solusi'}}
+const x0=m/k,finOp=k<0?flip(op):op;
+S.push([k<0?'Hukum 3 (Bagi bilangan negatif → WAJIB BALIK TANDA)':`Hukum 2 (Bagi bilangan positif → tanda tetap)`,`Bagi kedua sisi dengan ${f(k)}${k<0?` (< 0), sehingga tanda <b>${disp(op)}</b> dibalik menjadi <b>${disp(finOp)}</b>`:` (> 0), arah tanda tetap <b>${disp(finOp)}</b>`}:<br>x ${disp(finOp)} ${f(m)} / ${f(k)}<br>x ${disp(finOp)} <b>${f(x0)}</b>`],['Representasi garis bilangan',`Titik batas x = ${f(x0)} digambar dengan bulatan <b>${dot}</b>, arah arsiran ke <b>${finOp.startsWith('>')?'kanan (+)':'kiri (−)'}</b>.`]);
+const xt=finOp.startsWith('>')?x0+1:x0-1;S.push(['Panduan Kalkulator',`Uji titik sampel di dalam interval solusi, mis. x = ${f(xt)} lewat [CALC]:<br>Sisi kiri = ${f(qe(L,xt))}, sisi kanan = ${f(qe(R,xt))} → ${f(qe(L,xt))} ${disp(op)} ${f(qe(R,xt))} (terbukti benar).`]);
+return{S,a:`x ${disp(finOp)} ${f(x0)}`}}
+if(tp=='2'){const L=num(v.l),R=num(v.u),M=qp(v.r);if(isNaN(L+R)||M.length!=2||!M[1])throw Error('Untuk jenis 2, isi batas bawah L dan batas atas R berupa angka, serta bagian tengah linear ax + b.');
+const a=M[1],b=M[0];S.push(['Ketaksamaan ganda',`${f(L)} ${disp(op)} ${qs(M)} ${disp(op)} ${f(R)}<br>Artinya kedua ketaksamaan berlaku bersamaan.`],['Hukum 1 (Kurangkan konstanta pada ketiga ruas)',`Kurangkan ${P(b)} dari semua ruas:<br>${f(L-b)} ${disp(op)} ${f(a)}x ${disp(op)} ${f(R-b)}`]);
+let b1=(L-b)/a,b2=(R-b)/a,fOp=op;if(a<0){[b1,b2]=[b2,b1];fOp=flip(op);S.push(['Hukum 3 (Bagi bilangan negatif → WAJIB BALIK TANDA)',`Bagi ketiga ruas dengan ${f(a)} (< 0) dan balik semua tanda ketaksamaan:<br><b>${f(b1)} ${disp(op)} x ${disp(op)} ${f(b2)}</b>`])}else S.push(['Hukum 2 (Bagi bilangan positif → tanda tetap)',`Bagi ketiga ruas dengan ${f(a)} (> 0):<br><b>${f(b1)} ${disp(op)} x ${disp(op)} ${f(b2)}</b>`]);
+S.push(['Representasi garis bilangan',`Batas kiri x = ${f(b1)} dan batas kanan x = ${f(b2)} keduanya memakai bulatan <b>${dot}</b>.`],['Panduan Kalkulator',`Uji titik tengah interval x = ${f((b1+b2)/2)} dengan [CALC]: nilai ${qs(M)} = ${f(qe(M,(b1+b2)/2))}, tepat berada di antara ${f(L)} dan ${f(R)}.`]);
+return{S,a:`${f(b1)} ${disp(op)} x ${disp(op)} ${f(b2)}`}}
+const mFrac=v.l.replace(/\s+/g,'').match(/^\(?([^)]+)\)?\/\(?([^)]+)\)?$/),k=num(v.r);if(!mFrac||isNaN(k))throw Error('Tulis sisi kiri pecahan seperti (2x - 1)/(x + 3) dan sisi kanan berupa angka.');
+const N=qp(mFrac[1]),Dn=qp(mFrac[2]);if(N.length>2||Dn.length!=2||!Dn[1])throw Error('Pembilang dan penyebut harus linear (cx + d dengan c ≠ 0).');
+const a=N[1]||0,b=N[0]||0,c=Dn[1],d=Dn[0],xEx=-d/c;
+S.push(['Hukum 5 (Pecahan bervariabel — Metode A)',`Soal: (${qs(N)}) / (${qs(Dn)}) ${disp(op)} ${f(k)}<br><b>Dilarang</b> mengalikan langsung dengan (${qs(Dn)}) karena tandanya bisa + atau −.<br>Syarat domain wajib: penyebut ≠ 0 → <b>x ≠ ${f(xEx)}</b>.`],['Kalikan kedua sisi dengan kuadrat penyebut',`Karena (${qs(Dn)})² > 0 untuk semua x ≠ ${f(xEx)}, arah tanda <b>${disp(op)}</b> dipertahankan:<br>(${qs(N)})(${qs(Dn)}) ${disp(op)} ${f(k)}(${qs(Dn)})²`]);
+const LHS=qm(N,Dn),RHS=qm([k],qm(Dn,Dn)),Q=qa(LHS,qn(RHS));
+S.push(['Uraikan dan kumpulkan ke sisi kiri',`${qs(LHS)} ${disp(op)} ${qs(RHS)}<br>${qs(Q)} ${disp(op)} 0`]);
+const q2=Q[2]||0,q1=Q[1]||0,q0=Q[0]||0;
+if(Math.abs(q2)<1e-12){const r1=-q0/q1,fOp=q1<0?flip(op):op;S.push(['Selesaikan ketaksamaan linear hasil reduksi',`${f(q1)}x + ${P(q0)} ${disp(op)} 0 → x ${disp(fOp)} ${f(r1)} (dengan syarat x ≠ ${f(xEx)})`]);return{S,a:`x ${disp(fOp)} ${f(r1)}, x ≠ ${f(xEx)}`}}
+const disc=q1*q1-4*q2*q0;if(disc<0){const ok=op.startsWith('>')?q2>0:q2<0;S.push(['Analisis diskriminan',`D = ${f(disc)} < 0, bentuk kuadrat definit ${q2>0?'positif':'negatif'}.`]);return{S,a:ok?`Semua x ≠ ${f(xEx)}`:'Tidak ada solusi'}}
+const r1=(-q1-Math.sqrt(disc))/(2*q2),r2=(-q1+Math.sqrt(disc))/(2*q2),[lo,hi]=[Math.min(r1,r2),Math.max(r1,r2)],wantPos=op.startsWith('>');
+const signOut=q2>0,inBetween=(wantPos&&!signOut)||(!wantPos&&signOut);
+const lb=r=>Math.abs(r-xEx)<1e-9?'<':(inc?op.replace('>','<').replace('>=','<='):'<');
+const ans=inBetween?`${f(lo)} ${inc&&Math.abs(lo-xEx)>1e-9?'≤':'<'} x ${inc&&Math.abs(hi-xEx)>1e-9?'≤':'<'} ${f(hi)}`:`x ${inc&&Math.abs(lo-xEx)>1e-9?'≤':'<'} ${f(lo)} atau x ${inc&&Math.abs(hi-xEx)>1e-9?'≥':'>'} ${f(hi)}`;
+S.push(['Faktorkan & analisis tanda pada garis bilangan',`Akar-akar pembuat nol: <b>x₁ = ${f(lo)}</b> dan <b>x₂ = ${f(hi)}</b> (ingat x = ${f(xEx)} selalu batas terbuka ○ karena penyebut ≠ 0).<br>Koefisien x² adalah ${f(q2)} (${q2>0?'parabola terbuka ke atas: + di luar akar, − di antara akar':'parabola terbuka ke bawah: − di luar akar, + di antara akar'}).<br>Karena diminta ${disp(op)} 0, interval yang memenuhi adalah: <b>${ans}</b>`],['Panduan Kalkulator',`Uji satu nilai di dalam interval solusi menggunakan [CALC] pada (${qs(N)}) ÷ (${qs(Dn)}) dan bandingkan dengan ${f(k)}.`]);
+return{S,a:ans}}}
+];
+const $=id=>document.getElementById(id),sel=$('mod');M.map((m,i)=>[m,i]).sort((a,b)=>b[0].n.startsWith('F.')-a[0].n.startsWith('F.')).forEach(([m,i])=>sel.add(new Option(m.n,i)));sel.value=sel.options[0].value;
+function draw(){const m=M[sel.value];$('ref').textContent='Rujukan buku: '+m.ref;$('fl').innerHTML=m.F.map(([id,l,d,t,o])=>`<label for="${id}">${l}</label>`+(t=='t'?`<textarea id="${id}" rows="4">${d}</textarea>`:t=='s'?`<select id="${id}">${o.map(x=>`<option>${x}</option>`).join('')}</select>`:`<input id="${id}" value="${d}" autocomplete="off" autocapitalize="off" spellcheck="false">`)).join('');$('out').innerHTML=''}
+sel.onchange=draw;draw();
+$('go').onclick=()=>{const m=M[sel.value],v={};m.F.forEach(([id])=>v[id]=$(id).value);let h;try{const r=m.run(v);h=r.S.map((s,i)=>`<div class="s${s[0]=='Panduan Kalkulator'?' k':''}" style="animation-delay:${i*.1}s"><b>${s[0]=='Panduan Kalkulator'?'🔢 ':'Langkah '+(i+1)+'. '}${s[0]}</b><br>${s[1]}</div>`).join('')+`<div class="ans">Jawaban akhir:<br>${r.a}</div>`}catch(e){h=`<div class="s">⚠ ${e.message}</div>`}$('out').innerHTML=h;$('out').scrollIntoView({behavior:'smooth',block:'start'})};
+</script></body></html>
